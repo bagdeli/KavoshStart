@@ -164,10 +164,15 @@ class TemplateHardening(unittest.TestCase):
         text = (ROOT / "templates/common/.github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("hashFiles('.node-version') == ''", text)
 
-    def test_ai_review_manual_dispatch_takes_pr_number(self):
-        text = (ROOT / "templates/tier/T2/.github/workflows/ai-review.yml").read_text(encoding="utf-8")
-        self.assertIn("pr_number:", text)
-        self.assertIn("inputs.pr_number", text)
+    def test_all_project_profiles_need_zero_reviewers(self):
+        import json
+        self.assertFalse((ROOT / "templates/tier/T2/.github/workflows/ai-review.yml").exists())
+        for name in ("main.json", "main-local-only.json"):
+            rules = json.loads((ROOT / "templates/rulesets" / name).read_text())["rules"]
+            policy = next(r["parameters"] for r in rules if r["type"] == "pull_request")
+            self.assertEqual(policy["required_approving_review_count"], 0)
+            self.assertFalse(policy.get("require_code_owner_review"))
+            self.assertFalse(policy.get("require_last_push_approval"))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,8 @@
 # ADR 0022 — Owner-operated delivery by default; team assurance only by consent
 
 ## Status
+Historical policy. In v10 the human reviewer option below is retired for all tiers. See the [migration guide](../migrations/direct-upgrade-compatibility.md#v10-agent-led-delivery).
+
 Accepted and published in KavoshStart v8.0.0. Any further source corrections require their own reviewed PR/release; no consumer is auto-upgraded.
 
 ## Context

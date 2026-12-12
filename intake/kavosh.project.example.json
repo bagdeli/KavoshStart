@@ -76,7 +76,6 @@
     "codex"
   ],
   "dependsOn": [],
-  "review": {"independentHumanReview": false},
   "acceptance": {"mode": "none"},
   "release": {
     "strategy": "release-please",

@@ -421,7 +421,8 @@
         "independentHumanReview": {
           "type": "boolean",
           "default": false,
-          "description": "Optional explicit owner-selected second-person GitHub UI reviewer, only for a sizeable team (at least two real contributors and four domains). Missing/false means the sole owner reviews directly and no second-person visual gate is created."
+          "deprecated": true,
+          "description": "Legacy input only. Ignored in v10. Omit when creating or upgrading projects."
         },
         "teamProcess": {
           "type": "boolean",
@@ -429,7 +430,7 @@
           "description": "Optional formal team PR process. True enforces issue links, branch and title conventions, risk/AI metadata, stack shaping, and breaking ADR. Missing/false leaves those as advice for owner-operated projects, independent of visibility/Tier. Real CI/release/security checks remain enforced."
         }
       },
-      "description": "Optional team process and independent review choices. Missing teamProcess/false never forces issue links, PR template fields or branch naming, even in T2; true opts into the original structured team gates. Real source/release checks remain required."
+      "description": "Optional team process. Missing teamProcess/false never forces issue links, PR template fields or branch naming, even in T2; true opts into the original structured team gates. Real source/release checks remain required."
     },
     "dependsOn": {
       "type": "array",

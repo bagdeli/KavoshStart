@@ -107,7 +107,7 @@ def values(m: dict) -> dict:
 def include_template(layer: str, rel: str, manifest: dict) -> bool:
     """Opt-in complexity only: no default App, second AI or licence ledger."""
     if rel == ".github/workflows/ai-review.yml":
-        return False  # Optional team example; never auto-install a paid reviewer.
+        return False  # Never install an extra reviewer, including from older template overlays.
     if layer == "runtime/server" and rel == ".github/workflows/rc-test-staging.yml":
         return False  # Source template; installed only at the selected callerWorkflow path.
     if layer == "common" and rel == "docs/THIRD_PARTY.md":

@@ -155,13 +155,6 @@ def standard_lifecycle_problems(m):
         out.append(("ok", "ACC-1", "Selected acceptance profile",
                     "owner-operated: no continuous acceptance or independent Apps" if mode == "none"
                     else "continuous explicitly selected; release-scope evidence applies"))
-    if (m.get("review") or {}).get("independentHumanReview") is True:
-        size = m.get("size") or {}
-        if size.get("parallelStreams", 0) < 2 or size.get("domains", 0) < 4:
-            out.append(("fail", "UI-2", "Second-person review opt-in",
-                        "reserve independent-human PR review for an explicitly selected sizeable team"))
-        else:
-            out.append(("ok", "UI-2", "Second-person review opt-in", "selected by the owner for a sizeable team"))
     return out
 
 
@@ -1103,30 +1096,13 @@ def ui_render_files(files):
 
 
 def verified_visual_review(repo, pr, body, api):
-    """Accept only an observed same-head visual run or authenticated current-head review."""
+    """Check an explicitly cited visual CI run against this exact source."""
     sha = (pr.get("head") or {}).get("sha") or ""
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         return "fail", "UI change: exact PR head SHA unavailable"
-    num = pr.get("number")
-    if not isinstance(num, int) or num <= 0:
-        return "fail", "UI change: PR number unavailable"
-    author = (pr.get("user") or {}).get("login")
-    reviews = api("api", f"repos/{repo}/pulls/{num}/reviews?per_page=100") or []
-    latest = {}
-    for review in reviews:
-        user = review.get("user") or {}
-        login = user.get("login")
-        if not login or user.get("type") != "User" or login == author or not review.get("submitted_at"):
-            continue
-        old = latest.get(login)
-        if old is None or (review["submitted_at"], review.get("id") or 0) >= (old.get("submitted_at") or "", old.get("id") or 0):
-            latest[login] = review
-    for review in latest.values():
-        if review.get("state") == "APPROVED" and review.get("commit_id") == sha:
-            return "ok", f"GitHub human review {review.get('id')} on exact head {sha[:12]}"
     match = re.search(r"(?im)^UI evidence:\s*https://github\.com/([^/\s]+/[^/\s]+)/actions/runs/([1-9][0-9]*)\s*$", body or "")
     if not match:
-        return "fail", "visual change requires real same-head CI comparison or genuine exact-head GitHub review"
+        return "fail", "the cited comparison needs a same-head Actions run"
     if match.group(1).lower() != repo.lower():
         return "fail", "visual run from different repository"
     rid = int(match.group(2))
@@ -1258,15 +1234,16 @@ def check_pr(m, event, repo):
         add(level, rule, t, d)
     visual_files = ui_render_files(files)
     if m.get("ui", {}).get("kind", "none") != "none" and visual_files:
-        if (m.get("review") or {}).get("independentHumanReview") is True:
+        # Verify a claimed Actions comparison. No reviewer, approval or link is required.
+        if re.search(r"(?im)^UI evidence:\s*https://github\.com/\S+/actions/runs/", body or ""):
             try:
                 level, info = verified_visual_review(repo, pr, body, gh)
             except (RuntimeError, ValueError, TypeError, KeyError) as exc:
-                level, info = "fail", f"visual evidence unavailable ({type(exc).__name__}); no approval"
-            add(level, "UI-2", "Opted-in independent visual verification", info)
+                level, info = "fail", f"cited visual run unavailable ({type(exc).__name__})"
+            add(level, "UI-2", "Cited visual comparison", info)
         else:
-            add("warn", "UI-2", "Owner-led visual review (human responsibility)",
-                "This change may render differently. One genuine owner's visual decision when applicable; no second human, App or screenshot workflow required by governance. NOT a machine-attested visual PASS.")
+            add("warn", "UI-2", "Check the affected rendering",
+                "Use the smallest relevant render or interaction check. No reviewer or extra workflow required. No visual CI result inferred.")
     else:
         add("ok", "UI-2", "No render evidence needed", "PR has no visual UI changes")
 

@@ -57,10 +57,14 @@ make check    # lint + test + build — run before review; rerun relevant checks
 ## UI
 TODO(kavosh): if `ui.kind` is not `none`, use the selected exact Design System {{DESIGN_SYSTEM}} and its actually released consumer profile **when a package is selected**. For owner-selected custom UI without a package, follow the recorded project scope and actual RTL/accessibility/licensing obligations; a scoped exception ADR is needed only when the selected formal team process requires it. Do not invent a provider or pin. Verify affected Product integration proportionately without rerunning the provider's internal test suite. Product-specific screen/workflow design stays in the existing Issue/Spec/plan; a package pin is not that design. Help Center remains optional unless explicitly selected. Never publish private provider/consumer facts in public KavoshStart. Otherwise delete this section.
 
+## Delivery at any size
+- Decide implementation, tests and sequencing autonomously within the approved scope. For small changes use the existing request and focused checks. For large ones trace dependencies and deliver tested increments without per-step sign-off.
+- Check affected rendering directly. Record what you observed. Never imply human acceptance. Reuse actual scoped authorization for sensitive operations.
+
 ## Optional team governance (only when selected at intake)
 - `acceptance.mode=none` for a single-owner project: no independent App, AC register or second human. The owner still makes real release decisions; CI failures remain failures.
 - If `acceptance.mode=continuous`, use the explicitly selected assurance and its real receipt/App contract, without inventing producers.
-- `review.teamProcess=true` is a separate opt-in for formal PR metadata/branch conventions; otherwise these are not required. If `review.independentHumanReview=true` for a sizeable team, use the independent visual reviewer/check; otherwise the owner's genuine UI judgement is enough when relevant.
+- `review.teamProcess=true` only adds formal process conventions. No reviewer vote is required.
 - External legal specialists and separate physical test capacity are opt-in, not generated requirements. Real applicable license obligations and protection against privileged untrusted code remain.
 
 ## Definition of Done

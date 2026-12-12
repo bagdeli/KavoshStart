@@ -26,6 +26,14 @@ This guide does not announce a new release. The target must be an **actually pub
 | **v8.x** | Review v9 owner-operated defaults and any opted-in team process, then the v10 intake boundary below. | Enabling a formal team process by default. |
 | **v9.x** | v10 changes NEW project intake only for primary stack selection (SRC-8). Review any scripts that create repositories. | Converting existing projects to .NET or obtaining retroactive approval. |
 
+## v10 agent-led delivery
+
+Omit the obsolete `review.independentHumanReview` flag. Both legacy boolean values are accepted and ignored.
+No reviewer or AI-review workflow is included. Check any separately installed rulesets and local reviewer
+workflows during authorized adoption. Do not silently override external obligations. Keep required CI,
+source checks and real owner permissions. A cited visual Actions comparison is verified on the exact head.
+Routine technical decisions are delegated to the agent in all tiers.
+
 ## v10 intake migration
 
 For NEW projects, evaluate a supported .NET LTS first. Put the primary language and framework first,

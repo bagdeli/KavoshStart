@@ -69,6 +69,12 @@ class IntakeArchitectureContract(unittest.TestCase):
         guide = (ROOT / "standard/08-security.md").read_text(encoding="utf-8")
         self.assertIn('id="login-policy"', guide)
 
+    def test_agent_delivery_does_not_prompt_for_a_reviewer(self):
+        for text in (self.questionnaire, self.project, self.protocol,
+                     (ROOT / "templates/common/AGENTS.md").read_text(encoding="utf-8")):
+            self.assertNotIn("independentHumanReview", text)
+        self.assertNotIn("Get owner approval per phase", self.protocol)
+
     def test_optional_main_branch_protection_choice(self):
         item = next(r for r in rows(self.questionnaire) if r[0] == "G10")
         self.assertEqual(item[1], "R")

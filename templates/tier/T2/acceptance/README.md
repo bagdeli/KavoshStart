@@ -11,7 +11,7 @@ Do not invent App IDs, authentication, artifacts, assertions, or accepted states
 
 ## Admission decision before enabling
 
-Record once in the existing project intake decision: owner-managed or genuine multi-person team, yes/no independent technical attestation, yes/no second human reviewer, estimated App credential/hosting cost and who can administer them. If the owner says no, leave the entire advanced protocol off. Do not reinterpret a missing App as a request for a second employee or paid service.
+Record once in the existing project intake decision: owner-managed or genuine multi-person team, yes/no independent technical attestation, estimated App credential/hosting cost and who can administer them. If the owner says no, leave the entire advanced protocol off. Do not reinterpret a missing App as a request for a second employee or paid service.
 
 ## Trust and operating boundary
 

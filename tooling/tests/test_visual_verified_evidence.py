@@ -13,13 +13,8 @@ RUN = "https://github.com/owner/product/actions/runs/42"
 def pr():
     return {"number": 1, "head": {"sha": SHA}, "user": {"login": "author", "type": "User"}}
 
-def approved():
-    return {"id": 99, "state": "APPROVED", "commit_id": SHA,
-            "submitted_at": "2026-10-15T12:30:00Z", "user": {"login": "reviewer", "type": "User"}}
-
-def api(reviews=None, run=None, jobs=None):
+def api(run=None, jobs=None):
     responses = {
-        f"repos/{REPO}/pulls/1/reviews?per_page=100": [] if reviews is None else reviews,
         f"repos/{REPO}/actions/runs/42": run if run is not None else {
             "id": 42, "head_sha": SHA, "status": "completed", "conclusion": "success",
             "head_repository": {"full_name": REPO}, "event": "pull_request", "run_attempt": 1},
@@ -34,22 +29,11 @@ def api(reviews=None, run=None, jobs=None):
     return get
 
 class VerifiedVisual(unittest.TestCase):
-    def test_UI2_positive_owner_review_does_not_require_second_identity(self):
-        # The owner-only policy is declared in the manifest, not inferred from a PR writer.
-        m = {"tier": "T2", "size": {"domains": 1, "parallelStreams": 1},
-             "review": {"independentHumanReview": False}}
-        self.assertFalse(any(level == "fail" and rule == "UI-2"
-                             for level, rule, _, _ in g.standard_lifecycle_problems(m)))
-
-
     def decide(self, evidence=None, **kw):
         return g.verified_visual_review(REPO, pr(), evidence if evidence is not None else f"UI evidence: {RUN}", api(**kw))[0]
 
-    def test_real_visual_step_succeeds(self):
+    def test_UI2_positive_real_visual_step_succeeds_without_reading_reviews(self):
         self.assertEqual(self.decide(), "ok")
-
-    def test_human_review_on_exact_head_succeeds_without_run(self):
-        self.assertEqual(self.decide("no link", reviews=[approved()]), "ok")
 
     def test_url_or_marker_alone_does_not_pass(self):
         for evidence in ("UI evidence: image.png", "UI evidence: https://example.com/x.png",
@@ -77,17 +61,6 @@ class VerifiedVisual(unittest.TestCase):
             {"name": "Visual regression", "status": "completed", "conclusion": "success"},
         ):
             self.assertEqual(self.decide(jobs={"jobs": [{"conclusion": "success", "steps": [step]}]}), "fail")
-
-    def test_stale_bot_self_or_changed_review_rejected(self):
-        for patch in ({"commit_id": "b" * 40}, {"state": "COMMENTED"}, {"submitted_at": None},
-                      {"user": {"login": "agent[bot]", "type": "Bot"}},
-                      {"user": {"login": "author", "type": "User"}}):
-            review = approved()
-            review.update(patch)
-            self.assertEqual(self.decide("no link", reviews=[review]), "fail")
-        old = approved()
-        new = dict(old, id=101, state="CHANGES_REQUESTED", submitted_at="2026-10-15T13:00:00Z")
-        self.assertEqual(self.decide("no link", reviews=[old, new]), "fail")
 
     def test_missing_exact_sha_is_not_proof(self):
         p = pr()

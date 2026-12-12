@@ -424,14 +424,14 @@ class PullRequest(unittest.TestCase):
     def test_UI2_positive_owner_render_change_not_blocked_by_second_person(self):
         self.assertEqual(run_pr(filename="src/components/button.tsx").get("UI-2"), "warn")
 
-    def test_UI2_negative_team_opt_in_visual_change_needs_real_evidence(self):
-        self.assertEqual(run_pr(filename="src/components/button.tsx",
-                                independentHumanReview=True).get("UI-2"), "fail")
+    def test_UI2_legacy_flag_never_requires_another_person(self):
+        for selected in (True, False):
+            self.assertEqual(run_pr(filename="src/components/button.tsx",
+                                    independentHumanReview=selected).get("UI-2"), "warn")
 
-    def test_UI2_unaudited_screenshot_is_not_team_evidence(self):
-        body = "Closes #12\n\n## Change risk\nRisk: medium\nCapabilities: ui\nRationale: rendered component change\n\nUI evidence: https://example.test/rendered.png"
-        self.assertEqual(run_pr(filename="src/components/button.tsx", body=body,
-                                independentHumanReview=True).get("UI-2"), "fail")
+    def test_UI2_negative_wrong_repository_comparison_cannot_prove_render(self):
+        body = "Change button\nUI evidence: https://github.com/other/demo/actions/runs/42"
+        self.assertEqual(run_pr(filename="src/components/button.tsx", body=body).get("UI-2"), "fail")
 
     def test_BR2_negative_branch_name(self):
         self.assertEqual(run_pr(head="agent/lccg-reconcile-20260925")["BR-2"], "fail")
