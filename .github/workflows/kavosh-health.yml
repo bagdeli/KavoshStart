@@ -802,6 +802,20 @@ jobs:
           SEMVER_TAG_RE = re.compile(r"^v([0-9]+)[.]([0-9]+)[.]([0-9]+)$")
 
 
+          def latest_final(repo):
+              """REL-1 measures published stable releases, even when recent RCs fill a page."""
+              page = 1
+              while True:
+                  batch = gh(f"repos/{repo}/releases?per_page=100&page={page}")
+                  for release in batch:
+                      if (not release.get("draft") and not release.get("prerelease")
+                              and release.get("published_at") and SEMVER_TAG_RE.fullmatch(release["tag_name"])):
+                          return release
+                  if len(batch) < 100:
+                      return None
+                  page += 1
+
+
           def kavoshstart_freshness_level(pinned, latest):
               """STD-1: exact pins stay stable, while an older/newer-than-published pin is visible to health."""
               pm, lm = SEMVER_TAG_RE.fullmatch(pinned or ""), SEMVER_TAG_RE.fullmatch(latest or "")
@@ -883,7 +897,7 @@ jobs:
                   pinned = manifest.get("kavoshStart")
                   if latest_tag:
                       add(kavoshstart_freshness_level(pinned, latest_tag), "STD-1", "KavoshStart standard freshness",
-                          pinned or "missing", f"latest stable {latest_tag}; review CHANGELOG and upgrade/defer explicitly")
+                          pinned or "missing", f"latest stable {latest_tag}; advisory only, review relevant compatibility or security impact when applicable")
                   else:
                       add("warn", "STD-1", "KavoshStart standard freshness", pinned or "missing",
                           "latest release unavailable; retry during the next health/session preflight")
@@ -1011,15 +1025,15 @@ jobs:
                       f"{used} observed across {nruns} runs", "free/unlimited; storage and larger runners remain separately governed")
 
               # Releases and tags
-              rel = gh(f"repos/{repo}/releases?per_page=1") or []
+              rel = latest_final(repo)
               tags = [t["name"] for t in paged(f"repos/{repo}/tags")]
               bad_tags = non_version_tags(tags)
               tier = manifest.get("tier", "T1")
               if rel:
-                  age = days(rel[0]["published_at"] or rel[0]["created_at"])
-                  add(True if tier == "T0" or age <= 30 else "warn", "REL-1", "Latest release", f"{rel[0]['tag_name']} ({age} d ago)", "≤ 30 d (T1/T2)")
+                  age = days(rel["published_at"])
+                  add(True if tier == "T0" or age <= 30 else "warn", "REL-1", "Latest final release", f"{rel['tag_name']} ({age} d ago)", "≤ 30 d (T1/T2)")
               else:
-                  add("warn", "REL-1", "Latest release", "none", "exists")
+                  add("warn", "REL-1", "Latest final release", "no published final", "exists")
               add(not bad_tags, "REL-3", "Non-version tags", ", ".join(bad_tags) or 0, "0")
 
               fails = sum(r[0] == "❌" for r in rows)

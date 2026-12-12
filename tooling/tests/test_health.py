@@ -1,6 +1,7 @@
 """Offline tests for layer H (tooling/src/health.py) and template hardening from #6."""
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,6 +64,16 @@ class StandardFreshness(unittest.TestCase):
 
 
 class ReportLifecycle(unittest.TestCase):
+    def test_final_release_ignores_drafts_and_rc_across_pages(self):
+        final = dict(tag_name="v1.0.0", published_at="2025-01-01T00:00:00Z")
+        pending = [dict(final, draft=True), dict(final, prerelease=True),
+                   dict(final, tag_name="v2.0.0-rc.1"), dict(final, published_at=None)]
+        with patch.object(h, "gh", side_effect=[pending * 25, [final]]) as api:
+            self.assertEqual(h.latest_final("example/demo"), final)
+            self.assertIn("page=2", api.call_args.args[0])
+        with patch.object(h, "gh", return_value=pending):
+            self.assertIsNone(h.latest_final("example/demo"))
+
     def test_healthy_report_can_close(self):
         self.assertTrue(h.report_is_green([("✅", "CI-1", "runner", "ok", "ok")]))
 

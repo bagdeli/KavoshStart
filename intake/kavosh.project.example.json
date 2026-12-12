@@ -1,5 +1,5 @@
 {
-  "$schema": "https://github.com/bagdeli/KavoshStart/intake/kavosh.project.schema.json",
+  "$schema": "./kavosh.project.schema.json",
   "kavoshStart": "vX.Y.Z",
   "name": "Example Request Service",
   "repo": "bagdeli/Example",

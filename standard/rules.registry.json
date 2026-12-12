@@ -274,7 +274,7 @@
         "owner": "KavoshStart",
         "status": "active",
         "source": "standard/RULES.md",
-        "introducedAtOrBefore": "v2.0.6",
+        "introducedAtOrBefore": "v2.1.0",
         "deprecatedIn": null,
         "replacement": null
       },
@@ -301,7 +301,7 @@
         "owner": "KavoshStart",
         "status": "active",
         "source": "standard/RULES.md",
-        "introducedAtOrBefore": "v2.0.6",
+        "introducedAtOrBefore": "v2.1.0",
         "deprecatedIn": null,
         "replacement": null
       },
