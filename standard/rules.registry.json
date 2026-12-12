@@ -311,6 +311,34 @@
       }
     },
     {
+      "id": "SRC-8",
+      "statement": "در پروژهٔ جدید اولویت با .NET است. انتخاب فناوری اصلی دیگر پیش از ایجاد پروژه مستلزم ثبت مانع، پشتهٔ جایگزین و تأیید قابل بررسی مدیریت است.",
+      "level": "MUST",
+      "tier": "All",
+      "enforcement": {
+        "raw": "A, R",
+        "layers": [
+          "A",
+          "R"
+        ],
+        "delegatedVia": [],
+        "machineEnforced": true,
+        "humanReview": true
+      },
+      "lifecycle": {
+        "owner": "KavoshStart",
+        "status": "active",
+        "source": "standard/RULES.md",
+        "introducedAtOrBefore": "v10.0.0",
+        "deprecatedIn": null,
+        "replacement": null
+      },
+      "coverage": {
+        "positiveNegativeRequired": false,
+        "contract": null
+      }
+    },
+    {
       "id": "CR-1",
       "statement": "فقط با opt-in فرایند تیمی (`review.teamProcess=true`)، هر PR غیررباتی پیش از Ready شدن، ریسک خود تغییر را مستقل از Tier پروژه به‌صورت `low|medium|high|critical`، قابلیت‌های متاثر و دلیل کوتاه اعلام می‌کند. تعداد خط/فایل به‌تنهایی ریسک را تعیین نمی‌کند.",
       "level": "MUST",

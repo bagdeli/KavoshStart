@@ -23,6 +23,10 @@ TODO(kavosh): از `outOfScope`.
 | رابط کاربری | {{UI_KIND}} — Design System {{DESIGN_SYSTEM}} |
 | بودجه‌ی دقیقه‌ی CI در ماه | {{BUDGET}} |
 
+## انتخاب فناوری اصلی (F1)
+
+TODO(kavosh): به فناوری اصلی در مانیفست ارجاع دهید و در صورت انتخاب دات‌نت، نسخهٔ LTS پشتیبانی‌شده را ثبت کنید. برای جایگزین در پروژهٔ جدید، دلیل و مرجع تأیید مدیریت در docs/decisions/stack-exception.json لازم است. ابزارهای جانبی را جدا مشخص کنید.
+
 <a id="architecture-decisions"></a>
 ## تصمیم‌های معماری
 

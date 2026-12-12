@@ -35,6 +35,11 @@
 | CAP-1 | هر پروژه‌ای که این نسخه یا جدیدتر را می‌پذیرد یک آرایهٔ غیرخالی و بدون تکرار `capabilities` از catalog رسمی دارد. Capability فناوری/فریم‌ورک نیست؛ یک سطح applicability/evidence مانند `package`، `browser-ui`، `persistent-data` یا `infrastructure` است. | MUST | All | P |
 | CAP-2 | capabilityهای قابل‌اثبات از facts مانیفست باید اعلام شده باشند: library→`package`، runtime server→`server`، UI web/admin→`browser-ui`، runtime desktop→`desktop`، database→`persistent-data`+`migration`، deploy release-artifact→`release-artifact`، financial/regulated integration→`regulated`، WordPress/WooCommerce→`cms-wordpress`. capabilityهای صریحی مانند `control-plane` یا `infrastructure` فقط وقتی واقعاً در scope پروژه‌اند اضافه می‌شوند؛ capability هیچ Tier/Runtime fact را override نمی‌کند. | MUST | All | P |
 
+## انتخاب پشتهٔ اولیه
+| ID | قاعده | سطح | Tier | اجرا |
+|---|---|---|---|---|
+| SRC-8 | در پروژهٔ جدید اولویت با .NET است. انتخاب فناوری اصلی دیگر پیش از ایجاد پروژه مستلزم ثبت مانع، پشتهٔ جایگزین و تأیید قابل بررسی مدیریت است. | MUST | All | A, R |
+
 ## CR — ریسک تغییر و شواهد
 | ID | قاعده | سطح | Tier | لایه |
 |---|---|---|---|---|
