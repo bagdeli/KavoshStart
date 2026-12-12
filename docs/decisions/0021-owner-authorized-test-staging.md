@@ -8,7 +8,7 @@ The bounded REL-7 implementation was published in [v7.2.0](https://github.com/ba
 
 Some products need a bounded Test rehearsal before they can finish the final
 acceptance process. A release candidate must not be treated as final acceptance:
-the existing ACC-3 UI and independent owner-approval requirements remain
+the ACC-3 product checks and owner decision remain
 unchanged. Staging must be opt-in, bound to exact current main, and use the
 existing REL-7 RC engine and receipt verifier rather than a parallel release
 lifecycle or weaker acceptance path.
@@ -43,12 +43,12 @@ be exact current main with the existing required checks. The RC base must equal
 `acceptance/scope.json`'s `targetRelease`.
 
 For every scope item, the gate verifies each declared `test`, `security`, and
-`migration` receipt through the canonical Issue's `Staging-*` marker and the
-reviewed receipt policy. Canonical Issues may remain open during staging; they
+`migration` result through mapped steps or technical receipts from the
+configured policy. Canonical Issues may remain open during staging. They
 must not be pull requests. CI must reference a successful required-workflow run
 on the exact staging SHA. UI and approval evidence remain pending. No staging
 marker satisfies the final ACC-3 gate, which continues to require its existing
-closed Issue, UI evidence, and independent decision.
+closed Issue, applicable UI evidence and the owner decision.
 
 `actions-external` is an optional producer mode for CI where Actions artifact
 storage is unavailable. It preserves the dedicated-App, exact workflow/run/
@@ -67,6 +67,6 @@ runtime deployment gate independently rejects opt-in Test-staging RCs on
 Production while retaining legacy behavior for manifests without the opt-in.
 
 The receipt verifier authenticates App identity and exact source bindings, not
-the truth of a dishonest attestor. Repository administration, policy review,
+the quality of the underlying tests. Repository administration, policy review,
 App credentials, and the human decision channel therefore remain trusted
 control planes.

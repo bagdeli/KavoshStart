@@ -389,13 +389,12 @@ def fake_gh(lines=100, parent_base=None, filename="src/a.py"):
 
 def run_pr(visibility="private", **kw):
     gh_kw = {k: kw.pop(k) for k in ("lines", "parent_base", "filename") if k in kw}
-    independent = kw.pop("independentHumanReview", False)
     structured = kw.pop("teamProcess", True)  # Existing coverage exercises opt-in team invariants.
     g.results.clear()
     original, g.gh = g.gh, fake_gh(**gh_kw)
     try:
         g.check_pr({"limits": {"prMaxLines": 400}, "visibility": visibility,
-                    "review": {"independentHumanReview": independent, "teamProcess": structured},
+                    "review": {"teamProcess": structured},
                     "ui": {"kind": "admin", "designSystem": {"package": "@example/ui-kit", "version": "1.0.0"}}}, pr_event(**kw), "o/r")
     finally:
         g.gh = original
@@ -421,13 +420,13 @@ class PullRequest(unittest.TestCase):
     def test_UI2_positive_no_visual_change_needs_no_evidence(self):
         self.assertEqual(run_pr().get("UI-2"), "ok")
 
-    def test_UI2_positive_owner_render_change_not_blocked_by_second_person(self):
+    def test_UI2_positive_owner_render_change_advisory(self):
         self.assertEqual(run_pr(filename="src/components/button.tsx").get("UI-2"), "warn")
 
-    def test_UI2_legacy_flag_never_requires_another_person(self):
+    def test_UI2_render_advisory_across_process_settings(self):
         for selected in (True, False):
             self.assertEqual(run_pr(filename="src/components/button.tsx",
-                                    independentHumanReview=selected).get("UI-2"), "warn")
+                                    teamProcess=selected).get("UI-2"), "warn")
 
     def test_UI2_negative_wrong_repository_comparison_cannot_prove_render(self):
         body = "Change button\nUI evidence: https://github.com/other/demo/actions/runs/42"
@@ -500,6 +499,18 @@ class AgentGuardHooks(unittest.TestCase):
         self.assertEqual(git(self.work, "push", "-q", "origin", "main", check=False).returncode, 0)  # initial scaffold
         self.commit("b.txt", "b")
         self.assertNotEqual(git(self.work, "push", "-q", "origin", "main", check=False).returncode, 0)
+
+    def test_BR6_owner_direct_hook_accepts_one_commit_and_rejects_rewrites(self):
+        self.commit("a.txt", "a", "chore: scaffold from KavoshStart v1.1.0")
+        git(self.work, "push", "-q", "origin", "main")
+        msg = "feat: example\n\nKavosh-Delivery: direct"
+        self.assertEqual(self.commit("b.txt", "b", msg).returncode, 0)
+        git(self.work, "push", "-q", "origin", "main")
+        self.commit("c.txt", "c")
+        self.commit("d.txt", "d", msg)
+        self.assertNotEqual(git(self.work, "push", "-q", "origin", "main", check=False).returncode, 0)
+        self.assertNotEqual(git(self.work, "push", "-q", "--force", "origin",
+                                "HEAD~3:refs/heads/main", check=False).returncode, 0)
 
     def test_BR6_positive_feature_branch_push(self):
         self.commit("a.txt", "a")

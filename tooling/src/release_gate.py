@@ -256,7 +256,7 @@ def evaluate(runs, required):
 
 
 def acceptance_reasons(repo, sha, api=None):
-    """ACC-3: base provenance AND independently published typed/decision receipts."""
+    """ACC-3: verify owner closure and source-bound checks for the selected scope."""
     api = api or gh_api
     manifest = _json_file(repo, "kavosh.project.json", sha, api)
     if (manifest.get("acceptance") or {}).get("mode") != "continuous":

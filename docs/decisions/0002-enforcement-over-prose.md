@@ -12,4 +12,4 @@ claimed for them. Without any layer, a rule is a SHOULD.
 Rules change in one PR together with their check and template.
 
 ## Enforcement
-Review of `standard/RULES.md` changes (CODEOWNERS) and `tooling/test_templates.py` (templates must pass their own checks).
+Review of `standard/RULES.md` changes and `tooling/test_templates.py` (templates must pass their own checks).

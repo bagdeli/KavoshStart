@@ -13,7 +13,7 @@ Use the existing questionnaire, PROJECT.md and feature Spec. Ask applicability a
 
 Settled choices are selected, explicitly not-needed, or inherited with a reference. Unresolved questions remain in the existing Issue/Spec with their owner and dependent work. Do not block unrelated authorized work or claim a finalized dependent architecture. Existing safety and acceptance gates are unchanged.
 
-Keep machine facts in existing manifest fields, reference them from the compact project sheet, and do not add a manifest schema, decision registry, workflow, service or per-answer approval object. Identify the availability of the v3 independent receipt producer during planning; missing admission remains a prerequisite, not a reason to forge or relax receipts.
+Keep machine facts in the existing manifest and reference them from the project sheet. Map relevant tests to the delivered behavior.
 
 KavoshStart coordinates engineering choices and delivery. Each consuming project chooses and versions its own design-system package and UI contracts; this public standard does not name private UI providers. Product models and chosen integrations remain private to the product. Third-party/font rights and product entitlements are separate.
 

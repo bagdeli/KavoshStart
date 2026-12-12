@@ -51,9 +51,7 @@ def validate_embedded_blocks(template: str, source: str) -> None:
             raise ValueError("embedded run block contains GitHub interpolation; move context to step env")
 
 
-def build(template: str, source) -> str:
-    if source is None:
-        return (ROOT / "tooling" / "templates" / template).read_text(encoding="utf-8")
+def embedded_source(source: str) -> str:
     code = (ROOT / "tooling" / "src" / source).read_text(encoding="utf-8")
     receipt_import = r"^from receipts import [^\n]+ # __EMBED_RECEIPTS__$"
     if re.search(receipt_import, code, flags=re.M):
@@ -68,10 +66,19 @@ def build(template: str, source) -> str:
     for line in code.splitlines():
         if line.strip() == "PY":
             raise SystemExit(f"{source}: a line consisting of 'PY' would end the heredoc")
-    body = textwrap.indent(code.rstrip("\n"), INDENT, lambda l: l.strip() != "")
+    return code
+
+
+def build(template: str, source) -> str:
     tpl = (ROOT / "tooling" / "templates" / template).read_text(encoding="utf-8")
-    validate_embedded_blocks(tpl, code)
-    return tpl.replace("__PYTHON__", body)
+    if source is None:
+        return tpl
+    for marker, filename in (("__PYTHON__", source), ("__GOVERNANCE__", "governance.py")):
+        if marker in tpl:
+            code = embedded_source(filename)
+            validate_embedded_blocks(tpl.replace(marker, "__PYTHON__"), code)
+            tpl = tpl.replace(marker, textwrap.indent(code.rstrip("\n"), INDENT, lambda l: l.strip() != ""))
+    return tpl
 
 
 def main() -> int:

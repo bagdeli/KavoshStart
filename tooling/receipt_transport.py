@@ -92,7 +92,7 @@ class GitHubReceiptTransport:
 
     token is an independently held, short-lived installation token. Merely
     passing a token does NOT enable writes. Never expose a publishing instance
-    to product jobs or use this class to manufacture independent approval.
+    to product jobs. This adapter publishes technical results only.
     """
     def __init__(self, repository, token, *, publish=False, timeout=30):
         segment = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}"

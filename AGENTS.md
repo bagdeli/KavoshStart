@@ -32,7 +32,7 @@ python3 tooling/test_templates.py   # scaffold every tier×runtime and run gover
 ## Delivery discipline
 Use one existing task/PR for accepted outcome, scope, affected implementation owners and verification.
 Keep short plans for multi-step changes and a single canonical owner for each concept/data writer.
-Forms, new services, duplicate tests and second reviewers are not substitutes for real quality.
+Use focused checks and reuse existing tools and test evidence.
 Record PASS/FAIL/NOT_RUN/N/A truthfully; a skipped check is never evidence of an executed test.
 
 ## Rules for changing KavoshStart

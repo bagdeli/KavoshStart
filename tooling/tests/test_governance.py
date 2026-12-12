@@ -338,23 +338,17 @@ class StandardLifecycle(unittest.TestCase):
         self.assertFalse(any(r[1] == "ACC-1" for r in fails(out)))
         self.assertTrue(any("owner-operated" in r[3] for r in out))
 
-    def test_ACC1_negative_continuous_without_explicit_assurance(self):
+    def test_ACC1_positive_continuous_with_scoped_tests(self):
         old = g.acceptance_scope
-        g.acceptance_scope = lambda: {"schemaVersion": 1, "targetRelease": "v1.0.0", "items": []}
+        g.acceptance_scope = lambda: {"schemaVersion": 1, "targetRelease": "v1.0.0", "items": [
+            {"id": "AC-001", "issue": 12, "owner": "owner", "risk": "high", "evidence": ["ci", "test"],
+             "assertions": {"ci": ["repository::required"], "test": ["step::Integration"]}}]}
         try:
-            out = g.acceptance_scope_problems({"tier": "T2", "acceptance": {"mode": "continuous"}})
-            self.assertTrue(any("explicit" in r[3] for r in fails(out)))
+            for tier in ("T1", "T2"):
+                self.assertEqual(fails(g.acceptance_scope_problems(
+                    {"tier": tier, "acceptance": {"mode": "continuous"}})), [])
         finally:
             g.acceptance_scope = old
-
-    def test_UI2_legacy_flag_has_no_effect_at_any_size(self):
-        for tier in ("T0", "T1", "T2"):
-            for domains in (1, 8):
-                m = {"tier": tier, "size": {"domains": domains, "parallelStreams": domains}}
-                baseline = g.standard_lifecycle_problems(m)
-                for flag in (True, False):
-                    m["review"] = {"independentHumanReview": flag}
-                    self.assertEqual(g.standard_lifecycle_problems(m), baseline)
 
 
 class TestStagingManifestSchema(unittest.TestCase):

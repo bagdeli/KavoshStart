@@ -38,7 +38,7 @@ Ask in Persian. A suggested default is a proposal, never an accepted answer. Reu
 |---|---|---|---|---|
 | D1 | R | تقریباً چند ماژول/حوزه‌ی کسب‌وکاری مستقل دارد؟ | `size.domains` | e.g. CRM + Finance + HR = 3 |
 | D2 | R | عمر مورد انتظار؟ | `size.lifetime` | `weeks` / `months` / `years` |
-| D3 | R | پروژه را یک مالک انسانی مدیریت می‌کند یا یک تیم واقعی؟ چند جریان کاری هم‌زمان دارید؟ | `size.parallelStreams` | 1 = یک مالک + عامل‌ها؛ **هیچ تأییدکنندهٔ دوم یا زیرساخت مستقل با این پاسخ فعال نمی‌شود** |
+| D3 | R | چند جریان کاری هم‌زمان دارید؟ | `size.parallelStreams` | تعداد مسیرهای واقعی کار را ثبت کنید. |
 
 ## E. Interface
 | # | R | Question (FA) | Field | Notes / default |
@@ -70,7 +70,7 @@ Review these subjects at initial intake for every project. **R** here means an e
 | G6 | R | چه میزان از خدمات واقعاً توسط کد این پروژه ساخته می‌شود و کدام بخش‌ها بومی، آماده یا صرفاً قابل‌تنظیم‌اند؟ | `PROJECT.md#architecture-decisions` | Reference `stack` and approved engineering decisions. Without inventing a percentage, distinguish unchanged vendor/native service, configured Theme/plugin/adapter, and truly project-owned business logic/data/API. Identify each material behavior owner, source/version, integration seam and the minimal project-owned verification; do not infer a vendor internal test suite from Tier or Capabilities. Prefer maintained upstream when TCO, risk and TP-1/TP-2 fit. Product licensing remains separate; no new manifest field, formal questionnaire, duplicate vendor regression or mandatory service infrastructure is created. |
 | G7 | R | رابط روی چه دستگاه‌ها و با چه زبان، تقویم و هویت بصری استفاده می‌شود؟ چاپ یا خروجی خاص لازم است؟ | `PROJECT.md#architecture-decisions` | If `ui.kind=none`, record not-needed and do not create UI tasks. Otherwise reuse `ui` choices; select typography, density, accessibility and responsive needs from the selected design system package (when versioned and chosen) or recorded custom UI contract. Ask Help/search/print/export needs conditionally, not as universal product features. Known font licence administration remains with its recorded owner; do not ask it again. For a selected UI change, use the existing Issue/Spec/plan to settle the actor/task, route/navigation, relevant content/fields/actions and operator settings, authoritative read/write data owner and authorization boundary, result/error/denied/empty states, and the selected package's layout/component contracts (if any) or the recorded custom UI contract. Reference inherited shared contracts; capture only page-specific differences, material open decisions, their owners and dependent work. Record scoped design completion separately from package installation, observed rendered review, product acceptance and release; no whole-product design freeze or UI task for unchanged surfaces is implied. |
 | G8 | R | محدودیت اجرا، هزینه، کارایی و مسئول نگهداری چیست؟ | `PROJECT.md#architecture-decisions` | Reference `deploy` and `ci`; decide relevant availability, recovery, observability and capacity expectations. Reuse approved operational profiles. A recorded budget or environment is not execution/credential/Production authorization. |
-| G9 | R | معیار پذیرش نسخه چیست؟ | `PROJECT.md#architecture-decisions` | عامل برای هر اندازهٔ پروژه، متناسب با تغییر و ریسک آزمون را انتخاب و اجرا می‌کند. مسیر عادی بدون بازبین و با `acceptance.mode=none` است. فقط اگر مالک صریحاً پذیرش پیوسته را خواست، هزینه و شواهد لازم را روشن کنید. |
+| G9 | R | معیار پذیرش نسخه چیست؟ | `PROJECT.md#architecture-decisions` | عامل آزمون‌های مرتبط را بر اساس تغییر و ریسک انتخاب می‌کند. پیش‌فرض `acceptance.mode=none` است. تصمیم نهایی با مالک است. |
 | G10 | R | **آیا محافظت سروری GitHub برای شاخهٔ `main` فعال شود؟ بله یا خیر؟** | `PROJECT.md#architecture-decisions` | **Explicit owner choice G10**, YES/NO at NEW/ADOPT even for a solo T0 project. Reuse an existing approved answer rather than re-asking in WORK. YES: check actual plan/visibility, explain proposed native protection, require separate authorization before GitHub settings mutation, read back effective enforcement. NO: do not install/change GitHub-side protection; existing BR-6/BR-7/PR-7, checks and release gate still apply. Unresolved blocks only settings operation. Never infer a paid plan, claim 403 as active, add a manifest field or auto-disable protection. |
 
 ## مسیر ساده برای همهٔ اندازه‌ها
@@ -80,7 +80,7 @@ Review these subjects at initial intake for every project. **R** here means an e
 برای هر بخش تأیید جداگانه نگیرید. تصمیم حساس واقعی را یک بار از همان مالک مجاز دریافت کنید.
 
 فرم تیمی، سرویس رسید و محیط اضافه را پیشنهاد اجباری نکنید. انتخاب‌نشدن هرکدام کار/Workflow/credential/receipt/Issue جدید ایجاد نمی‌کند.
-فقط درخواست صریح را در G9 ثبت کنید. برای `continuous` پیش از تعهد، نوع assurance، ناشر واقعی و هزینه را بررسی کنید.
+در صورت وجود `continuous`، دامنهٔ ثبت‌شده و آزمون‌های واقعی را طبق [ACC-3](../standard/11-continuous-acceptance.md) حفظ کنید. برای تصمیم‌گیری مدل تازه نپرسید.
 مجوز استفاده، ایمنی داده و تصمیم مستقل G10 همچنان برقرارند.
 
 ## Recording choices without a second source of truth

@@ -12,13 +12,13 @@
 
 ### ⚠ BREAKING CHANGES
 
-* v10 retires the independent reviewer option and AI-review workflow. Legacy flags are ignored. Routine delivery is agent-led at all sizes. One owner is sufficient for sensitive actions. See docs/migrations/direct-upgrade-compatibility.md.
+* v10 delegates routine delivery to agents at all sizes. The owner makes sensitive decisions. See docs/migrations/direct-upgrade-compatibility.md.
 * NEW requires a supported .NET-first decision or a reviewed management exception before scaffolding. Existing ADOPT and UPGRADE stacks remain unchanged. See docs/migrations/direct-upgrade-compatibility.md and intake/STACK-DECISION.md. Synthetic .NET SDK 10.0.404 build and manifest/caller integration test passed.
 
 ### Features
 
 * prefer .NET for new projects and require approved alternatives ([#228](https://github.com/bagdeli/KavoshStart/issues/228)) ([b69dc97](https://github.com/bagdeli/KavoshStart/commit/b69dc97a646a26ac3a6348843b7d9c3a5eccfaa7))
-* remove reviewer gates and delegate routine delivery across all tiers ([#233](https://github.com/bagdeli/KavoshStart/issues/233)) ([83add6f](https://github.com/bagdeli/KavoshStart/commit/83add6fa1e7535afa5a3e6229de410b8d258d527))
+* delegate routine delivery across all tiers ([#233](https://github.com/bagdeli/KavoshStart/issues/233)) ([83add6f](https://github.com/bagdeli/KavoshStart/commit/83add6fa1e7535afa5a3e6229de410b8d258d527))
 
 
 ### Bug Fixes
@@ -92,7 +92,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **governance:** T2 owner-managed projects no longer mandate Continuous Acceptance, independent App attestation, second-person visual review or dedicated test infrastructure. Optional advanced team governance remains explicit and source-bound.
+* **governance:** T2 projects use owner-operated delivery by default. Scope tracking and dedicated test infrastructure are optional.
 
 ### Features
 
@@ -212,11 +212,11 @@
 
 ### ⚠ BREAKING CHANGES
 
-* **acceptance:** continuous-acceptance consumers require reviewed assertion mappings, independently admitted producers and source-bound receipts; marker-only approval is insufficient. Consumer rollout and runtime acceptance are separate from this control-plane merge.
+* **acceptance:** v3 introduced source-bound receipts for scoped assertions. See the tagged version for the original integration contract.
 
 ### Features
 
-* **acceptance:** verify source-bound receipts and independent decisions ([#122](https://github.com/bagdeli/KavoshStart/issues/122)) ([6848c4e](https://github.com/bagdeli/KavoshStart/commit/6848c4e50bbfb74b6631a84457a7a25e4c152abe))
+* **acceptance:** verify source-bound acceptance receipts ([#122](https://github.com/bagdeli/KavoshStart/issues/122)) ([6848c4e](https://github.com/bagdeli/KavoshStart/commit/6848c4e50bbfb74b6631a84457a7a25e4c152abe))
 
 
 ### Bug Fixes

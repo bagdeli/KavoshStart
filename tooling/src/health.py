@@ -116,12 +116,15 @@ def draft_stack_warnings(prs, default_branch="main"):
             if p.get("draft") and p.get("base", {}).get("ref") != default_branch]
 
 
-def direct_pushes(commits, pulls_for, default_branch="main"):
-    """BR-6: commits on the default branch that no merged PR produced (the initial scaffold root is allowed)."""
+def direct_pushes(commits, pulls_for, default_branch="main", guard_passed=None):
+    """BR-6: flag commits without a merged PR or verified direct delivery."""
     out = []
     for c in commits:
-        msg = (c.get("commit", {}).get("message") or "").splitlines()[0] if c.get("commit") else ""
+        msg = (c.get("commit", {}).get("message") or "").partition("\n")[0] if c.get("commit") else ""
         if msg.startswith("chore: scaffold from KavoshStart") and not c.get("parents"):
+            continue
+        if (guard_passed and (c.get("commit", {}).get("message") or "").rstrip().endswith("\nKavosh-Delivery: direct")
+                and guard_passed(c["sha"])):
             continue
         if not any(p.get("merged_at") and p.get("merge_commit_sha") == c["sha"]
                    and p.get("base", {}).get("ref") == default_branch for p in pulls_for(c["sha"])):
@@ -274,7 +277,7 @@ def main():
     if manifest.get("tier") == "T2":
         mode = (manifest.get("acceptance") or {}).get("mode", "none")
         add(mode in ("none", "continuous"), "ACC-2", "Owner-selected acceptance profile",
-            mode, "none (owner-led) or explicitly opted-in continuous")
+            mode, "none or continuous scope tracking")
 
     # Branches
     branches = [b["name"] for b in paged(f"repos/{repo}/branches") if b["name"] != default]
@@ -333,7 +336,7 @@ def main():
             ", ".join(debt["open"][:12]) or 0, "close continuously before release")
         add(not debt["missing_evidence"], "ACC-2", "Closed items missing base evidence",
             ", ".join(debt["missing_evidence"][:12]) or 0, "0")
-        add(not debt["defer_problems"], "ACC-2", "Invalid/expired defer approvals",
+        add(not debt["defer_problems"], "ACC-2", "Incomplete deferrals",
             ", ".join(debt["defer_problems"][:12]) or 0, "0")
         ratio = round(100 * debt["accepted"] / debt["active"]) if debt["active"] else 0
         add("warn" if debt["active"] and ratio < 80 else True, "ACC-2", "Declared acceptance marker closure (not verified)",
@@ -347,9 +350,9 @@ def main():
             proof = receipt_scope_report(repo, candidate, proof_manifest, proof_scope, gh)
         except (RuntimeError, OSError, ValueError, TypeError):
             proof = {"verified": [], "deferred": [], "problems": ["receipt verification unavailable"]}
-        add(not proof["problems"], "ACC-2", "Verified acceptance receipts (same verifier as Release)",
+        add(not proof["problems"], "ACC-2", "Verified scope and checks (same verifier as Release)",
             f"{len(proof['verified'])} verified, {len(proof['deferred'])} verified defers; "
-            + "; ".join(proof["problems"][:8]), "all scoped receipts verified before Release")
+            + "; ".join(proof["problems"][:8]), "all scoped evidence verified before Release")
         recent_closed = paged(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc", max_pages=2)
         unmapped = [f"#{p['number']}" for p in recent_closed
                     if p.get("merged_at") and days(p["merged_at"]) <= 30 and p.get("user", {}).get("type") != "Bot"
@@ -371,8 +374,15 @@ def main():
 
     # Direct pushes and agent attribution on the default branch (BR-6, AI-3)
     commits = gh(f"repos/{repo}/commits?sha={default}&since={since}T00:00:00Z&per_page=100") or []
-    direct = direct_pushes(commits, lambda sha: gh(f"repos/{repo}/commits/{sha}/pulls", check=False) or [], default)
-    add(not direct, "BR-6", f"Direct pushes to {default} (7 d)", ", ".join(direct[:10]) or 0, "0")
+    def guard_passed(sha):
+        data = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100", check=False) or {}
+        checks = [r for r in data.get("check_runs", []) if r.get("name") == "main-guard / main-guard"
+                  and r.get("head_sha") == sha and (r.get("app") or {}).get("slug") == "github-actions"]
+        return bool(checks) and all(r.get("status") == "completed" and r.get("conclusion") == "success"
+                                    for r in checks)
+    direct = direct_pushes(commits, lambda sha: gh(f"repos/{repo}/commits/{sha}/pulls", check=False) or [],
+                           default, guard_passed)
+    add(not direct, "BR-6", f"Unverified pushes to {default} (7 d)", ", ".join(direct[:10]) or 0, "0")
     month = gh(f"repos/{repo}/commits?sha={default}&since={(NOW - timedelta(days=30)).strftime('%Y-%m-%d')}T00:00:00Z&per_page=100") or []
     attributed, total = trailer_ratio(month)
     add(True, "AI-3", f"Commits on {default} with Co-Authored-By (30 d)", f"{attributed} of {total}",

@@ -75,10 +75,10 @@ class IntakeArchitectureContract(unittest.TestCase):
             self.assertIn("MFA", source)
             self.assertIn("T2", source)
 
-    def test_agent_delivery_does_not_prompt_for_a_reviewer(self):
+    def test_agent_delivery_uses_existing_scope(self):
         for text in (self.questionnaire, self.project, self.protocol,
                      (ROOT / "templates/common/AGENTS.md").read_text(encoding="utf-8")):
-            self.assertNotIn("independentHumanReview", text)
+            self.assertNotIn("acceptance.assurance", text)
         self.assertNotIn("Get owner approval per phase", self.protocol)
 
     def test_optional_main_branch_protection_choice(self):
@@ -137,6 +137,19 @@ esac
         self.assertIn("main-local-only.json", run.stdout)
         self.assertNotIn("tags.json", run.stdout)
         self.assertFalse(any("-X POST" in call or "-X PATCH" in call for call in calls), calls)
+
+    def test_owner_direct_setup_is_scoped_and_preserves_history(self):
+        run, calls = self._run_bootstrap_with_mock_github("--main-ruleset", "--owner-direct")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("main-direct.json", run.stdout)
+        self.assertFalse(any("-X POST" in call for call in calls))
+        template = json.loads((ROOT / "templates/rulesets/main-direct.json").read_text())
+        self.assertEqual({rule["type"] for rule in template["rules"]},
+                         {"deletion", "non_fast_forward", "required_linear_history"})
+        self.assertEqual(template["bypass_actors"], [])
+        run, calls = self._run_bootstrap_with_mock_github("--owner-direct", "--apply")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(calls, [])
 
     def test_main_only_apply_changes_only_main_ruleset_and_reads_back(self):
         run, calls = self._run_bootstrap_with_mock_github("--main-ruleset", "--apply")
@@ -231,9 +244,9 @@ esac
         self.assertIn("Suggestions are not accepted defaults", self.protocol)
         self.assertIn("Never convert vague answers", self.questionnaire)
 
-    def test_receipt_rollout_is_planned_without_fabricating_a_producer(self):
-        self.assertIn("real availability of separate evidence/decision Apps", self.protocol)
-        self.assertIn("Missing elected producers block only the elected protocol", self.protocol)
+    def test_existing_ci_is_reused_in_scoped_delivery(self):
+        self.assertIn("repository::required", self.protocol)
+        self.assertIn("step::", self.protocol)
         self.assertIn("کار/Workflow/credential/receipt/Issue جدید ایجاد نمی‌کند", self.questionnaire)
         self.assertNotIn("unless the owner explicitly chooses a documented phased adoption", self.protocol)
 

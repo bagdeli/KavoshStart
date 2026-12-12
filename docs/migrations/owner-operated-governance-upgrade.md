@@ -13,19 +13,19 @@ Owner-operated T2:
 {"acceptance":{"mode":"none"},"review":{"teamProcess":false}}
 ```
 The new PR-process relaxation takes effect only when the consumer **explicitly pins a published major that contains it**. Earlier pinned versions retain their former enforcement. An existing private TEST runner may keep its three built-in labels; no automatic runner re-registration or other consumer mutation occurs.
-Selected team attestation (only where the owner has real producers and needs it):
+Optional scope tracking when already needed
 ```json
-{"acceptance":{"mode":"continuous","assurance":"attested"}}
+{"acceptance":{"mode":"continuous"}}
 ```
 
-The team example may use risk-based assurance where appropriate. Neither mode requires another person.
+Use the [v11 migration](direct-upgrade-compatibility.md#v11) for current delivery and evidence.
 
 ## Release and safety boundaries
 - Only an **actually published exact major** can be adopted. Update manifest and all version-pinned callers atomically in a project-owned PR.
-- Previous continuous/attested selections, human/technical decisions and receipt histories remain immutable. Change to owner-operated only after checking that no applicable previous commitment is silently evaded; record the owner's actual release-scope decision. `none` is not an ACCEPTED status for historical items.
+- Preserve actual prior outcomes. Change scope only on an explicit owner decision. Never mark missing evidence as accepted.
 - No source CI PASS without a successful exact-source run; no Test environment health claim without actual identity/health checks. Prevent untrusted runner code from reading production secrets.
 - For third-party use, satisfy actual License/NOTICE/Corresponding Source obligations; the optional external lawyer is not a substitute for compliance.
-- Avoid new independent people, Apps, paid GitHub dispatches and Test VMs unless specifically selected and authorized. Keep scoped tests, reviewable diffs and owner-approved high-risk merges.
+- Keep scoped tests and reuse the owner decision. Limit infrastructure to actual needs.
 
 ## Out of scope
 No consumer repository changes, no retroactive migration, no built-in App service, no forced QA suite or new entitlement/legal subsystem. Historical standard decisions remain preserved by version.

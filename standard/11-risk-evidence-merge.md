@@ -55,7 +55,7 @@ Batch کوچک برای feedback سریع مطلوب است، اما split فق�
 
 ## 5. Delegated merge
 
-برای risk=low/medium، agent می‌تواند بعد از این preflight merge را انجام دهد:
+در تحویل مستقیمِ منتخب مالک، مسیر [BR-6](03-branches-prs-releases.md#delivery) اعمال می‌شود. در مسیر PR برای risk=low/medium، agent می‌تواند بعد از این preflight merge را انجام دهد:
 
 - exact current head تغییر نکرده؛
 - base/mergeability سالم است؛
@@ -64,7 +64,7 @@ Batch کوچک برای feedback سریع مطلوب است، اما split فق�
 - acceptance mapping/evidence لازم کامل است؛
 - merge فقط ordinary Squash است، بدون `--admin` یا bypass.
 
-برای high/critical و control-plane/security/destructive/release-policy change، قبل از merge **تصمیم صریح همان مالک انسانی واجد اختیار** لازم است؛ هرگز انسان دوم، مشاور بیرونی یا App را به‌صورت پیش‌فرض فرض نکنید. پس از تصمیم مالک، ادغام معمولی کار مکانیکی عامل است.
+برای high/critical و control-plane/security/destructive/release-policy change، قبل از merge **تصمیم صریح همان مالک انسانی واجد اختیار** لازم است. پس از تصمیم مالک، ادغام معمولی کار مکانیکی عامل است.
 
 ## 6. مرز اثبات انسانی
 
@@ -93,7 +93,7 @@ Evidence باید از ماهیت تغییر بیاید، نه از یک checkli
 | WordPress، WooCommerce، SDK، Framework و کتابخانهٔ بالغِ نسخه‌دار | قرارداد رسمی، منبع/نسخه، سازگاری و مصرف صحیح؛ تست داخلی upstream را بدون دلیل تکرار نکنید |
 | ترکیب/Template/افزونه و adapter | آزمون focused رفتار واقعی integration، داده، خطایابی و مسیر کاربر؛ upstream به‌تنهایی composition را ثابت نمی‌کند |
 | منطق اختصاصی محصول | regression/contract واقعی برای نتیجهٔ قابل مشاهده و خطاهای مؤثر؛ نه هر متد trivially delegated |
-| هویت و مجوز، پرداخت، دادهٔ حساس، مهاجرت، انتشار و استقرار | آزمون منفی/بازگشت یا شاهد مستقل در همان Trust Boundary، متناسب با ریسک و مرحلهٔ لازم |
+| هویت و مجوز، پرداخت، دادهٔ حساس، مهاجرت، انتشار و استقرار | آزمون منفی/بازگشت یا شاهد آزمون در همان Trust Boundary، متناسب با ریسک و مرحلهٔ لازم |
 
 **بازبینی مجدد حق طبیعی هر الزام است.** یک معیار/آزمون قدیمی ممکن است duplicate، upstream-owned، منسوخ، نادرست یا خارج از نسخهٔ کنونی باشد. با مرجع و نسخهٔ واقعی، مالک و پیامد حذف/تغییر، در همان Issue/PR/Spec تصمیم `keep / narrow / merge / retire` ثبت کنید. قرارداد، acceptance scope و test مربوط را با هم اصلاح و provenance را نگه دارید. لازم نیست ماه‌ها تست بی‌هدف برای اثبات نبود نیاز انجام شود. این تغییر نه اجازهٔ پاک‌کردن finding واقعی، نه تبدیل FAIL به PASS، نه غیرفعال‌سازی CI required و نه حذف تعهد امنیتی/مالی بدون تصمیم صاحب اختیار است.
 
@@ -105,7 +105,7 @@ Evidence باید از ماهیت تغییر بیاید، نه از یک checkli
 
 **A — deterministic, machine-observed:** build/typecheck, relevant behavior and negative authorization tests, bounded regression, baseline secret/dependency/unsafe-rendering checks, artifact/source identity and required environment gates. A red/missing required machine test cannot be replaced by a model's verbal assurance or visual approval.
 
-**B — evaluative:** The agent inspects the affected rendering directly or uses a relevant machine comparison. Additional human review is optional. No review vote or separate visual CI is required at any scale. If citing an Actions comparison with `UI evidence:`, use a successful run on this exact source. Preserve actual owner-specific acceptance when selected and never claim unobserved evidence.
+**B — evaluative:** The agent inspects the affected rendering directly or uses a relevant machine comparison. Use existing product checks. If citing an Actions comparison with `UI evidence:`, use a successful run on this exact source. Preserve actual owner-specific acceptance when selected and never claim unobserved evidence.
 
 **Timing:** PR → fast impacted A and applicable B; integrated candidate → cross-component/e2e on representative routes and security baseline; initial release → required gates for that version; post-functional-release → scheduled deep/manual penetration or operational pilot when applicable. High-risk public-facing auth/payment/sensitive-data attack surfaces need focused verification before public exposure. Full manual penetration testing must not be a universal development or initial-release gate.
 
@@ -125,7 +125,7 @@ Evidence باید از ماهیت تغییر بیاید، نه از یک checkli
 
 **No gate inflation:** a defect gets a focused regression on the affected behavior. Before adding a global MUST, the owner must approve its cross-project applicability, measurable safety value, lifecycle timing and operational cost. An agent cannot create a mandatory project-wide security test simply because it suggested one. Capability completion, test output and acceptance remain distinct; the same genuine observation may support multiple criteria without one receipt per row.
 
-The owner-operated default (`acceptance.mode=none`, including T2) was published in v8.0.0; v9.0.0 separately published the optional formal team process. Real required CI and actual owner decisions remain applicable. Continuous acceptance is an explicit owner opt-in, independent of Tier/team size, with the selected assurance and its actual technical receipt/App obligations understood up front. Existing opted-in consumers are never silently downgraded, and missing tests are never promoted to PASS. These published major-version contracts require an explicitly selected consumer-specific migration from older pins; no silent upgrade. Historic independent/attested receipts remain attached to their original source/version. Under opt-in continuous acceptance, **ACC-3** still verifies actual receipts and runs: Neither mode turns a missing test into PASS.
+At every tier, the owner decides sensitive actions and the agent verifies affected behavior. Default to `acceptance.mode=none`. For tracked scope, [ACC-3](11-continuous-acceptance.md) verifies the source and actual checks. Preserve existing obligations during upgrades. Neither mode turns a missing test into PASS.
 
 ## 9. Tool adapters
 

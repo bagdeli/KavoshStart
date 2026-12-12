@@ -110,13 +110,15 @@ def values(m: dict) -> dict:
 
 
 def include_template(layer: str, rel: str, manifest: dict) -> bool:
-    """Opt-in complexity only: no default App, second AI or licence ledger."""
+    """Only copy material that applies to the selected project."""
     if rel == ".github/workflows/ai-review.yml":
-        return False  # Never install an extra reviewer, including from older template overlays.
+        return False  # Exclude retired template overlays.
     if layer == "runtime/server" and rel == ".github/workflows/rc-test-staging.yml":
         return False  # Source template; installed only at the selected callerWorkflow path.
     if layer == "common" and rel == "docs/THIRD_PARTY.md":
         return False  # Optional inventory only for an actual distribution/legal use case.
+    if rel == "acceptance/security/receipt-policy.json":
+        return False  # Custom technical mappings bring their own real policy.
     if layer == "tier/T2" and rel.startswith("acceptance/"):
         return (manifest.get("acceptance") or {}).get("mode") == "continuous"
     # Keep architecture facts in PROJECT.md; a template library is not a task list.

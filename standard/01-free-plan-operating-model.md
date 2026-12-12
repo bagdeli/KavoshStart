@@ -11,8 +11,7 @@ KavoshStart Core کیفیت و assurance را تعریف می‌کند: trust/is
 |---|---|---|
 | Branch protection / Rulesets | ❌ در private با پلن Free؛ ✅ در public با Free و private با پلن واجدشرایط | بدون اجرای واقعی محافظت سروری، GitHub جلوی direct/force push را نمی‌گیرد؛ A/M/G جای پیشگیری سمت سرور نیستند |
 | Required status checks | ❌ | PR قرمز قابل ادغام است |
-| Required reviewers / CODEOWNERS اجباری | ❌ | CODEOWNERS فقط درخواست بازبینی است |
-| Merge queue، Environments با reviewer | ❌ | — |
+| Merge queue | ❌ | — |
 | GitHub Pages | ❌ برای private | سایت ایستا روی سرور خودمان |
 | Actions | ✅ standard GitHub-hosted runner در **repo عمومی رایگان و نامحدود** است؛ private GitHub-hosted تابع سهمیهٔ پلن است | budget فقط برای مسیرهای billable؛ storage/cache/Packages و larger runners جدا |
 | Issues، sub-issues، Projects، Milestones، Releases، Labels | ✅ | — |
@@ -37,7 +36,7 @@ KavoshStart Core کیفیت و assurance را تعریف می‌کند: trust/is
           ▼
         main
           │
-   [M] main-guard ── merge/direct-push violations
+   [M] main-guard ── delivery verification
           │
    [G] release gate ── exact-main required checks
           │
@@ -56,7 +55,7 @@ KavoshStart Core کیفیت و assurance را تعریف می‌کند: trust/is
 
 - **A** خطاهای متداول عامل را قبل از GitHub می‌گیرد؛ bypass مجاز نیست.
 - **P** ساختار PR/repo و ruleهای قابل مشاهده از GitHub را می‌سنجد.
-- **M** merge ناسالم یا direct push را پس از وقوع آشکار می‌کند و release gate را می‌بندد.
+- **M** ادغام ناسالم یا ثبت مستقیم غیرمجاز را پس از وقوع آشکار می‌کند و release gate را می‌بندد.
 - **G** فقط release از exact current `main` با checkهای required سبز می‌سازد.
 - **H** سلامت repository را دوره‌ای گزارش می‌کند؛ H جای E را نمی‌گیرد.
 - **E** برای محیط persistent منتخبِ adapter استاندارد، توسط همان deployer روی host اجرا می‌شود و fail-closed است. اگر `current`، service/timer، target، exact SHA/version، health یا canonical proxy با انتظار سازگار نباشند، environment پذیرفته نیست.
