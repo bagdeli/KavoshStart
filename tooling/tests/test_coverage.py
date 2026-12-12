@@ -41,7 +41,9 @@ def scaffolded(mutate=None, manifest=None):
         # negative-contract tests must therefore inject deliberately malformed
         # manifests *after* scaffolding a valid starting repository.
         requested = manifest or EXAMPLE
-        valid_scaffold = requested if not g.validate(requested, g.SCHEMA) else EXAMPLE
+        invalid = g.validate(requested, g.SCHEMA) or any(
+            row[0] == "fail" for row in g.capability_profile_problems(requested))
+        valid_scaffold = EXAMPLE if invalid else requested
         (d / "kavosh.project.json").write_text(json.dumps(valid_scaffold), encoding="utf-8")
         subprocess.run([sys.executable, str(ROOT / "scripts" / "scaffold.py"), str(d)], capture_output=True, check=True)
         if valid_scaffold is not requested:

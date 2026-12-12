@@ -81,6 +81,9 @@ At G6/G9 first distinguish the **extent of service delivered by the project's ow
 ### Step 3 — Manifest
 1. Write `kavosh.project.json` conforming to [`intake/kavosh.project.schema.json`](intake/kavosh.project.schema.json).
    Pin `kavoshStart` to the latest KavoshStart release tag (`gh release view -R bagdeli/KavoshStart --json tagName`). Never copy the illustrative `vX.Y.Z` from the example and never use the reserved `self` value in a consumer project.
+   The example's relative `$schema` resolves inside intake. In a consumer, omit this optional editor hint or use
+   `https://raw.githubusercontent.com/bagdeli/KavoshStart/<exact-tag>/intake/kavosh.project.schema.json`
+   with the same published tag as `kavoshStart`. Refresh it with that pin.
    For a UI project, pin a selected package and version under `ui.designSystem`. If the owner selects custom UI without a package, record scope, ownership and actual RTL/accessibility/licensing responsibilities in the existing project decision. UI-1 permits owner-operated custom UI without an extra ADR (with a warning); only a selected formal team process requires an approved scoped `ui.exceptionADR`. Never invent a package pin.
    Never publish consumer-private package names, URLs or evidence in public KavoshStart.
 2. For a single-owner project of **any tier**, default to `acceptance.mode: none` and omit `review.teamProcess` (or set it `false`); avoid a new Issue, PR-body form or artificial branch name solely for process. An explicitly collaborating team may opt into `review.teamProcess=true` separately from second-person review. Use `continuous` only if the owner specifically requested it during intake G9. Do not infer it from T2, data sensitivity or multiple domains. A large team may explicitly select `continuous` plus `assurance` only after learning the cost and real availability of separate evidence/decision Apps for attested outcomes. Missing elected producers block only the elected protocol; do not invent Apps or claim a fake receipt. Existing consumers retain their pinned profile until a separate reviewed upgrade.
@@ -98,7 +101,8 @@ At G6/G9 first distinguish the **extent of service delivered by the project's ow
 3. Replace every remaining `TODO(kavosh)` marker. Create the project code skeleton for the chosen stack and make
    the **command contract** work (`make setup | lint | test | build | check`, rule `CI-8`).
 4. If `ui.kind` is not `none`: follow [`standard/10-design-systems.md`](standard/10-design-systems.md).
-   Select an appropriate existing versioned design-system package in the **consumer repository** and comply with its licence/consumer contract; do not copy components without authority.
+   If a package was chosen, use its pinned version in the **consumer repository** and comply with its licence/consumer contract.
+   For approved custom UI, follow the recorded scope and UI-1 responsibilities from Step 3. Do not copy components without authority.
 5. `make check` must pass locally.
 6. First commit directly on `main` is allowed **only** for this initial scaffold of an empty repository:
    `chore: scaffold from KavoshStart <version>` with the agent `Co-Authored-By` trailer. Everything after it goes through PRs.

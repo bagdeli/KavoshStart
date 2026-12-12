@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Reuse the exact stdlib-only validator used by published Governance rather than
 # creating a second scaffold schema or adding a toolchain dependency.
 sys.path.insert(0, str(ROOT / "tooling" / "src"))
-from governance import SCHEMA, validate  # noqa: E402
+from governance import SCHEMA, capability_profile_problems, validate  # noqa: E402
 
 TEMPLATES = ROOT / "templates"
 SELF_STANDARD_REPO = "bagdeli/KavoshStart"
@@ -46,6 +46,10 @@ def validate_manifest(manifest: dict) -> None:
     problems = validate(manifest, SCHEMA)
     if problems:
         raise SystemExit("SRC-5: fix manifest before scaffolding: " + "; ".join(problems[:8]))
+
+    for level, rule, _, detail in capability_profile_problems(manifest):
+        if level == "fail":
+            raise SystemExit(f"{rule}: fix manifest before scaffolding: {detail}")
 
 
 def layers(manifest: dict) -> list:

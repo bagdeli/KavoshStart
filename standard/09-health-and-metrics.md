@@ -18,7 +18,7 @@
 | Issueهای باز `kavosh:violation` | 0 | PR-7 |
 | commitهای main با `Co-Authored-By` (30 روز) | اطلاعاتی | AI-3 |
 | مصرف دقیقه‌ی ماه جاری / بودجه | ≤ 100٪ (هشدار از 80٪) | CI-3 |
-| آخرین Release | وجود دارد؛ T1/T2: ≤ 30 روز | REL-1 |
+| آخرین انتشار نهایی با برچسب نسخهٔ پایدار (پیش‌نویس و RC حساب نمی‌شوند) | وجود دارد؛ T1/T2: ≤ 30 روز | REL-1 |
 | pin KavoshStart در برابر آخرین Release پایدار | current؛ عقب‌ماندگی = warning + review/upgrade | STD-1 |
 | اگر Continuous Acceptance آگاهانه انتخاب شده باشد | شواهد معتبر فقط برای scope منتخب | ACC-1, ACC-2 |
 | tagهای غیر `v*` (به‌جز tag تاریخی immutable با allowlist صریح) | 0 | REL-3 |
