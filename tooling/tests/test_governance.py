@@ -347,12 +347,14 @@ class StandardLifecycle(unittest.TestCase):
         finally:
             g.acceptance_scope = old
 
-    def test_UI2_negative_second_person_for_small_owner_team(self):
-        m = {"tier": "T2", "size": {"domains": 1, "parallelStreams": 1},
-             "review": {"independentHumanReview": True}}
-        self.assertTrue(any(r[1] == "UI-2" for r in fails(g.standard_lifecycle_problems(m))))
-        m["review"]["independentHumanReview"] = False
-        self.assertFalse(any(r[1] == "UI-2" for r in fails(g.standard_lifecycle_problems(m))))
+    def test_UI2_legacy_flag_has_no_effect_at_any_size(self):
+        for tier in ("T0", "T1", "T2"):
+            for domains in (1, 8):
+                m = {"tier": tier, "size": {"domains": domains, "parallelStreams": domains}}
+                baseline = g.standard_lifecycle_problems(m)
+                for flag in (True, False):
+                    m["review"] = {"independentHumanReview": flag}
+                    self.assertEqual(g.standard_lifecycle_problems(m), baseline)
 
 
 class TestStagingManifestSchema(unittest.TestCase):

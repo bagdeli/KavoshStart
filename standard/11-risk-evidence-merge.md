@@ -29,7 +29,7 @@ KavoshStart دو چیز را جدا می‌کند:
 | high | governance/control-plane، auth/permission، migration، deploy/release policy، trust boundary | تصمیم انسانی صریح برای scope فعلی + evidence قوی |
 | critical | destructive production/data، regulated/financial safety boundary، تغییر غیرقابل‌برگشت یا blast radius بسیار بالا | تصمیم انسانی صریح، runbook/rollback و gateهای خاص domain |
 
-Machine checks می‌توانند برای path/capabilityهای شناخته‌شده حداقل risk تعیین کنند؛ semantic risk بالاتر همچنان مسئولیت عامل و reviewer است.
+Machine checks می‌توانند برای path/capabilityهای شناخته‌شده حداقل risk تعیین کنند؛ semantic risk بالاتر همچنان مسئولیت عامل است.
 
 ## 3. Coherent change به‌جای size gate
 
@@ -105,7 +105,7 @@ Evidence باید از ماهیت تغییر بیاید، نه از یک checkli
 
 **A — deterministic, machine-observed:** build/typecheck, relevant behavior and negative authorization tests, bounded regression, baseline secret/dependency/unsafe-rendering checks, artifact/source identity and required environment gates. A red/missing required machine test cannot be replaced by a model's verbal assurance or visual approval.
 
-**B — evaluative:** visual design, language, layout quality, UX and owner-selected outcomes may use a reviewed repeatable machine comparison **or** a genuine human review. For rendered changes the owner may review the actual UI directly. A second-person GitHub review or visual-comparison CI becomes a machine-enforced PR requirement only after explicit opt-in for a large team; an agent-authored approval cannot impersonate a human and a screenshot link cannot prove an observed rendering. One method is enough unless a material risk justifies both. A textual PR label/link alone is a pointer, not proof that a person reviewed or a browser ran; never use the agent's own action as independently human-reviewed evidence.
+**B — evaluative:** Inspect the affected rendering directly or use a relevant comparison. No review vote or separate visual CI is required at any scale. If citing an Actions comparison with `UI evidence:`, use a successful run on this exact source. Preserve actual owner-specific acceptance when selected and never claim unobserved evidence.
 
 **Timing:** PR → fast impacted A and applicable B; integrated candidate → cross-component/e2e on representative routes and security baseline; initial release → required gates for that version; post-functional-release → scheduled deep/manual penetration or operational pilot when applicable. High-risk public-facing auth/payment/sensitive-data attack surfaces need focused verification before public exposure. Full manual penetration testing must not be a universal development or initial-release gate.
 
