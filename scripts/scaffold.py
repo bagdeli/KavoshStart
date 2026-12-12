@@ -82,6 +82,11 @@ def values(m: dict) -> dict:
         "OWNER": m.get("owner") or m["repo"].split("/")[0],
         "SUMMARY": m["summary"],
         "TIER": m["tier"],
+        "LOGIN_POLICY": (
+            "برای همهٔ کاربران انسانی الزامی است. پیش از عملیات پرخطر، تازگی احراز را بسنجید."
+            if m["tier"] == "T2" else
+            "برای پروژهٔ بزرگ، حساب ممتاز یا عملیات پرخطر الزامی است و در حالت عادی کم‌خطر اختیاری است."
+        ),
         "CI_TIMEOUT": {"T0": "10", "T1": "15", "T2": "20"}.get(m.get("tier"), "10"),
         "RUNTIME": m["runtime"],
         "KAVOSHSTART": m["kavoshStart"],

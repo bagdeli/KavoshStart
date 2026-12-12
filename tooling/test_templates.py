@@ -124,6 +124,16 @@ def main():
             kav = (repo / ".github/workflows/kavosh.yml").read_text(encoding="utf-8")
             want_pkg = "true" if combo[1] in ("none", "desktop") else "false"
             problems = []
+            # SEC-6 covers the rendered G2 choice only. A scaffold cannot prove product authentication.
+            project = (repo / "PROJECT.md").read_text(encoding="utf-8")
+            g2 = next((row for row in project.splitlines() if row.startswith("| G2 ")), "")
+            if not all(term in g2 for term in ("بدون ورود", "SSO", "ASP.NET Core Identity", "MFA", "پرخطر")):
+                problems.append("SEC-6: missing login applicability, provider or MFA guidance")
+            if combo[0] == "T2":
+                if "همهٔ کاربران انسانی" not in g2 or "اختیاری" in g2:
+                    problems.append("SEC-6: T2 human login needs MFA")
+            elif "حساب ممتاز" not in g2 or "کم‌خطر اختیاری" not in g2:
+                problems.append("SEC-6: preserve low-risk simplicity and privileged MFA")
             if yaml is not None:
                 parsed = yaml.safe_load(kav)
                 # YAML 1.1 parsers may interpret the unquoted key "on" as True.

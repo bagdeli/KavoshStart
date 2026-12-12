@@ -68,6 +68,12 @@ class IntakeArchitectureContract(unittest.TestCase):
         self.assertIn("MFA", rows(self.project)[1][1])
         guide = (ROOT / "standard/08-security.md").read_text(encoding="utf-8")
         self.assertIn('id="login-policy"', guide)
+        agent = (ROOT / "templates/common/AGENTS.md").read_text(encoding="utf-8")
+        for source in (prompt, guide, self.protocol, agent):
+            self.assertIn("SEC-6", source)
+            self.assertIn("ASP.NET Core Identity", source)
+            self.assertIn("MFA", source)
+            self.assertIn("T2", source)
 
     def test_agent_delivery_does_not_prompt_for_a_reviewer(self):
         for text in (self.questionnaire, self.project, self.protocol,
