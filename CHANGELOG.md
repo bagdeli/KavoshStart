@@ -1,5 +1,16 @@
 # Changelog
 
+## [11.0.0](https://github.com/bagdeli/KavoshStart/compare/v10.1.0...v11.0.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* v11 uses owner closure and source-bound checks for tracked acceptance. PRs remain the default. Owners can select direct delivery under BR-6 where branch settings permit it. Refresh hooks, agent instructions, manifest and caller pins together. See docs/migrations/direct-upgrade-compatibility.md.
+
+### Features
+
+* support owner-directed delivery and verify scoped Actions results ([#236](https://github.com/bagdeli/KavoshStart/issues/236)) ([4fddf44](https://github.com/bagdeli/KavoshStart/commit/4fddf44e4fb1316d629c579dc2b2ee840c72ba56))
+
 ## [10.1.0](https://github.com/bagdeli/KavoshStart/compare/v10.0.0...v10.1.0) (2026-12-12)
 
 
