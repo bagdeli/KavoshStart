@@ -2224,6 +2224,33 @@
       }
     },
     {
+      "id": "SEC-6",
+      "statement": "برای ورود جدید یا تغییر اساسی ورود، در G2 روش مناسب را انتخاب کنید. پیش‌فرض حساب محلی وب ASP.NET Core Identity است. هویت بومی یا یکپارچهٔ مناسب حفظ می‌شود. در پروژهٔ بزرگ یا T2 همهٔ کاربران انسانی و در هر اندازه حساب‌های ممتاز به MFA نیاز دارند. پیش از عملیات پرخطر هم احراز چندعاملی معتبر و تازه را بررسی کنید. بدون ورود کاربر، این قاعده کاربرد ندارد.",
+      "level": "MUST",
+      "tier": "All",
+      "enforcement": {
+        "raw": "R",
+        "layers": [
+          "R"
+        ],
+        "delegatedVia": [],
+        "machineEnforced": false,
+        "humanReview": true
+      },
+      "lifecycle": {
+        "owner": "KavoshStart",
+        "status": "active",
+        "source": "standard/RULES.md",
+        "introducedAtOrBefore": "v10.1.0",
+        "deprecatedIn": null,
+        "replacement": null
+      },
+      "coverage": {
+        "positiveNegativeRequired": false,
+        "contract": null
+      }
+    },
+    {
       "id": "DEP-1",
       "statement": "برای **انتشار کد محصول**، pull-based پیش‌فرض است؛ روش native/custom برای TEST فاقد Production در پروژهٔ مالک‌محور بدون پروندهٔ ADR تازه و با تصمیم خود مالک قابل استفاده است؛ در فرایند تیمی یا مسیر Production، ثبت قرارداد معادل با ADR لازم است. در هر دو حالت claim انتشار محصول مستلزم هویت واقعی release/source، بررسی سلامت و recovery/rollback متناسب با ریسک در همان پروژه است. **به‌روزرسانی عادی جزء upstream از طریق updater بومیِ معتبر**، وقتی سورس/بستهٔ منتشرشدهٔ محصول تغییر نکرده، خودکار یک Release محصول، PR جدا، استقرار سفارشی یا ADR تازه نیست؛ فقط نسخهٔ واقعی، سلامت رفتار متاثر، تعهدات مجوز و خطر تغییر داده بررسی شوند.",
       "level": "MUST",

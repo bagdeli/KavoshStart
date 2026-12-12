@@ -22,7 +22,7 @@ RULE_ID = re.compile(r"[A-Z]+-\d+")
 # First versions for rules added after the historical baseline.
 NEW_RULE_INTRODUCED = {
     "CAP-1": "v2.1.0", "CAP-2": "v2.1.0", "TP-1": "v5.0.0", "TP-2": "v5.0.0",
-    "SRC-8": "v10.0.0",
+    "SRC-8": "v10.0.0", "SEC-6": "v10.1.0",
 }
 MACHINE_LAYERS = {"A", "P", "M", "G", "H", "S", "O", "E"}
 COVERAGE_LAYERS = {"P", "M", "G", "H", "O", "E"}
