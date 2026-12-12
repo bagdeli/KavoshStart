@@ -58,9 +58,9 @@ def manifest(tier, runtime, method, ui, envs, runner=None):
     m["kavoshStart"] = "v1.7.0"
     m["repo"] = "bagdeli/Example"
     m.update(tier=tier, runtime=runtime)
-    m["stack"] = {"languages": ["python"], "frameworks": [], "database": "none"}
+    m["stack"] = {"languages": ["csharp"], "frameworks": ["dotnet"], "database": "none"}
     if runtime == "server":
-        m["stack"] = {"languages": ["python"], "frameworks": ["fastapi"], "database": "postgresql"}
+        m["stack"] = {"languages": ["csharp"], "frameworks": ["aspnetcore"], "database": "postgresql"}
     if ui in ("web", "admin"):
         m["stack"]["languages"].append("typescript")
         m["stack"]["frameworks"].append("nextjs")

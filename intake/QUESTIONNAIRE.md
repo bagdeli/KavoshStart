@@ -50,7 +50,7 @@ Ask in Persian. A suggested default is a proposal, never an accepted answer. Reu
 ## F. Engineering
 | # | R | Question (FA) | Field | Notes / default |
 |---|---|---|---|---|
-| F1 | R | زبان/فریم‌ورک؟ محدودیتی هست؟ | `stack.languages`, `stack.frameworks` | defaults: API → Python 3.12 + FastAPI; Web → TypeScript + Next.js (subject to the selected UI package); CLI → Python |
+| F1 | R | آیا مانعی برای استفاده از نسخهٔ پشتیبانی‌شدهٔ LTS دات‌نت و C# وجود دارد؟ | `stack.languages`, `stack.frameworks` | اولویت با .NET است. برای وب و API از ASP.NET Core شروع کنید. انتخاب جایگزین برای پروژهٔ جدید به [دلیل و تأیید مدیریت](STACK-DECISION.md) نیاز دارد. |
 | F2 | R | کدام عامل‌ها روی آن کار می‌کنند؟ | `agents` | `claude`, `codex`, `copilot`, `gemini` |
 | F3 |   | وابستگی به ریپو یا سرویس دیگر هست؟ | `dependsOn` | منابع خصوصی تنها در مخزن مصرف‌کننده ثبت می‌شوند؛ نمونهٔ عمومی بدون وابستگی واقعی است |
 | F4 | R | آیا این پروژه را ریپوهای دیگر Kavosh مصرف می‌کنند (کتابخانه/استاندارد)؟ | `projectKind` | `application` / `library` / `tool`; library ⇒ at least T1 |

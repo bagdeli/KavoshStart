@@ -150,6 +150,34 @@ def render_job_runners(text: str, rel: str, manifest: dict) -> str:
     return text
 
 
+def check_new_stack(target: Path, manifest: dict) -> None:
+    """Check the decision record. Management authority is verified by a human."""
+    stack = manifest["stack"]
+    languages = stack["languages"]
+    frameworks = stack.get("frameworks", [])
+    if (languages[0].strip().lower() in {"csharp", "c#", "fsharp", "f#", "vb.net"}
+            and frameworks and frameworks[0].strip().lower() in
+            {"dotnet", ".net", "aspnetcore", "asp.net core", "blazor", "maui", "wpf", "winforms"}):
+        return
+    record = target / "docs/decisions/stack-exception.json"
+    failure = "SRC-8: select .NET or record management approval (intake/STACK-DECISION.md)"
+    try:
+        if not record.resolve().is_relative_to(target.resolve()):
+            raise SystemExit(failure)
+        decision = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RuntimeError):
+        raise SystemExit(failure) from None
+    if (not isinstance(decision, dict) or decision.get("repo") != manifest["repo"]
+            or decision.get("languages") != languages or decision.get("frameworks") != frameworks):
+        raise SystemExit(failure)
+    for field in ("reason", "approvedBy", "evidence"):
+        value = decision.get(field)
+        if (not isinstance(value, str) or not value.strip() or "<" in value
+                or value.strip().casefold() in {"pending", "todo", "tbd", "n/a", "none"}):
+            raise SystemExit(failure)
+    print("SRC-8: verify management authority and decision evidence before proceeding.")
+
+
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     adopt, dry = "--adopt" in sys.argv, "--dry-run" in sys.argv
@@ -166,6 +194,8 @@ def main() -> int:
     manifest = json.loads(mpath.read_text(encoding="utf-8"))
     validate_standard_pin(manifest)
     validate_manifest(manifest)
+    if not adopt:
+        check_new_stack(target, manifest)
     runner = manifest.get("ci", {}).get("runner")
     if manifest.get("visibility") == "private" and runner != "self-hosted" and (
             set(manifest.get("ci", {})) & {"runnerLabels", "runners", "trustModelADR"}):

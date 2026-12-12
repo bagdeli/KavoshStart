@@ -47,6 +47,16 @@ Apply only steps relevant to this task and the selected project profile. Do not 
 ## §1 NEW project
 
 ### Step 1 — Intake
+
+**F1 comes first (SRC-8).** Start with supported .NET LTS and C# for the primary
+implementation. Confirm the choice before designing the repository. Record the
+primary language and framework first in their respective stack lists. Secondary
+tooling and browser languages do not change that decision. If .NET is infeasible,
+document why and obtain management approval for the specific alternative before
+NEW scaffolding or dependent implementation. See [the decision record](intake/STACK-DECISION.md).
+Verify the approval at its source. Never self-approve or use ADOPT to bypass this check.
+For an existing repository, keep its approved stack unless a change is authorized.
+
 1. Read [`intake/QUESTIONNAIRE.md`](intake/QUESTIONNAIRE.md).
 2. Reuse explicit project answers and approved applicable defaults from their recorded source. Review A–F facts
    and G1–G10 architecture decisions (including explicit YES/NO G10 on optional GitHub-side main protection), including product licensing, for every new project. Ask only missing
