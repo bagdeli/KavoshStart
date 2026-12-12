@@ -1,5 +1,24 @@
 # Changelog
 
+## [10.0.0](https://github.com/bagdeli/KavoshStart/compare/v9.1.3...v10.0.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* v10 retires the independent reviewer option and AI-review workflow. Legacy flags are ignored. Routine delivery is agent-led at all sizes. One owner is sufficient for sensitive actions. See docs/migrations/direct-upgrade-compatibility.md.
+* NEW requires a supported .NET-first decision or a reviewed management exception before scaffolding. Existing ADOPT and UPGRADE stacks remain unchanged. See docs/migrations/direct-upgrade-compatibility.md and intake/STACK-DECISION.md. Synthetic .NET SDK 10.0.404 build and manifest/caller integration test passed.
+
+### Features
+
+* prefer .NET for new projects and require approved alternatives ([#228](https://github.com/bagdeli/KavoshStart/issues/228)) ([b69dc97](https://github.com/bagdeli/KavoshStart/commit/b69dc97a646a26ac3a6348843b7d9c3a5eccfaa7))
+* remove reviewer gates and delegate routine delivery across all tiers ([#233](https://github.com/bagdeli/KavoshStart/issues/233)) ([83add6f](https://github.com/bagdeli/KavoshStart/commit/83add6fa1e7535afa5a3e6229de410b8d258d527))
+
+
+### Bug Fixes
+
+* align intake validation, release health and capability history ([#231](https://github.com/bagdeli/KavoshStart/issues/231)) ([430ed21](https://github.com/bagdeli/KavoshStart/commit/430ed21252062589d8c1b0006df85f8799314989))
+* **ci:** synchronize named action pins and update Node and release tooling ([#227](https://github.com/bagdeli/KavoshStart/issues/227)) ([2f9cb3e](https://github.com/bagdeli/KavoshStart/commit/2f9cb3ecbb0fdf6ed4bbc03edc32dfa3daf16a3e))
+
 ## [9.1.3](https://github.com/bagdeli/KavoshStart/compare/v9.1.2...v9.1.3) (2026-11-28)
 
 
