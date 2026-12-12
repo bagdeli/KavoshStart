@@ -18,6 +18,19 @@ class SyncPins(unittest.TestCase):
             "- uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v7.0.1\n",
         )
 
+    def test_named_release_step_round_trip_and_literal_script(self):
+        before, after = "a" * 40, "b" * 40
+        named = "  - name: release\n    id: rp\n    if: true\n    uses: example/release@" + after + " # v2\n"
+        literal = "  - run: |\n      echo example\n      uses: example/release@" + before + "\n"
+        pins = sync_pins.extract_pins(literal + named)
+        self.assertEqual(pins, {"example/release": (after, " # v2")})
+        target = named.replace(after, before).replace("v2", "v1") + literal
+        updated = sync_pins.synchronize_text(target, pins)
+        self.assertEqual(updated, named + literal)
+        self.assertEqual(sync_pins.synchronize_text(updated, pins), updated)
+        with self.assertRaisesRegex(ValueError, "conflicting pins"):
+            sync_pins.extract_pins(named + "  - uses: example/release@" + before + "\n")
+
     def test_leaves_unrelated_and_local_references_unchanged(self):
         source = "- uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v7.0.1\n"
         pins = sync_pins.extract_pins(source)

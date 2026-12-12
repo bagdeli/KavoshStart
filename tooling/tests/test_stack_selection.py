@@ -26,6 +26,19 @@ class StackSelection(unittest.TestCase):
         result = self.invoke("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_supported_platform_and_missing_or_secondary_framework(self):
+        for language, frameworks, accepted in (
+            ("csharp", ["dotnet"], True), ("F#", [".NET"], True), ("vb.net", ["dotnet"], True),
+            ("csharp", [], False), ("csharp", ["other", "dotnet"], False),
+            ("typescript", [], False), (" ", ["dotnet"], False),
+        ):
+            with self.subTest(language=language, frameworks=frameworks):
+                self.manifest["stack"].update(languages=[language], frameworks=frameworks)
+                result = self.invoke("--dry-run")
+                self.assertEqual(result.returncode == 0, accepted, result.stderr)
+                if not accepted:
+                    self.assertIn("SRC-8", result.stderr)
+
     def test_required_before_writing_and_bound_to_target(self):
         stack = self.manifest["stack"]
         stack.update(languages=["python", "csharp"], frameworks=["fastapi", "dotnet"])
@@ -42,3 +55,6 @@ class StackSelection(unittest.TestCase):
                 self.assertIn("SRC-8", self.invoke("--dry-run").stderr)
         self.path.write_text(json.dumps(record))
         self.assertEqual(self.invoke("--dry-run").returncode, 0)
+        self.assertEqual(self.invoke().returncode, 0)
+        self.assertEqual(json.loads(self.path.read_text()), record)
+        self.assertTrue((self.root / "PROJECT.md").is_file())

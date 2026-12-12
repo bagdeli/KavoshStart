@@ -61,6 +61,14 @@ class IntakeArchitectureContract(unittest.TestCase):
             self.assertIn(expected, value, key)
         self.assertIn("selected design system package", table["G7"][4])
 
+    def test_login_guidance_is_linked_from_the_existing_optional_identity_path(self):
+        prompt = rows(self.questionnaire)[1][4]
+        self.assertIn("../standard/08-security.md#login-policy", prompt)
+        self.assertIn("Without login, mark not-needed", prompt)
+        self.assertIn("MFA", rows(self.project)[1][1])
+        guide = (ROOT / "standard/08-security.md").read_text(encoding="utf-8")
+        self.assertIn('id="login-policy"', guide)
+
     def test_optional_main_branch_protection_choice(self):
         item = next(r for r in rows(self.questionnaire) if r[0] == "G10")
         self.assertEqual(item[1], "R")

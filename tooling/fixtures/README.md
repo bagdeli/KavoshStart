@@ -24,6 +24,12 @@ upgrade recommendations.
 
 ## Run
 
+For the full local self-check use the same Linux toolchain as CI, with Git, Bash,
+GNU Make, Python and PyYAML. Deployment tests need permission to create symlinks.
+On Windows use a Linux environment for the full suite. If a child process reports
+missing Git config values, verify its inherited Git environment and rerun the
+affected test separately. Record partial results separately from full CI.
+
 Use Python 3.10+, Node/npm, PHP CLI and Chrome/Chromium. Install the test-only
 Playwright driver from `tooling/conformance-requirements.txt`. Prepare Terraform
 and the WordPress core hook files in an **empty disposable** directory:

@@ -23,6 +23,18 @@ This guide does not announce a new release. The target must be an **actually pub
 | **v5.x** | v6 allows appropriately isolated private Self-hosted GitHub Actions again; check `ci.runner`, actual labels/ADR, nested caller selection and explicit private-hosted consent. | Provisioning new runners or enabling private hosted minutes automatically. |
 | **v6.x** | Future **published** source-owned requirement/retirement guidance and flexible real self-hosted labels/owner-only metered consent; read that release's precise notes. | Retroactive invalidation of current pins, global specialist suites, more VMs or a second acceptance ledger. |
 | **v7.x** | The solo-owner acceptance default was published in **v8.0.0**; review its owner/team intake decisions and the selected acceptance/reviewer profile. Without a dedicated team choice, T2 can select `mode=none` without Apps. Verify unchanged CI/trust/legal duties on the project's actual risk. | Automatically downgrading a previously accepted attested contract, appointing a second reviewer, creating two Apps, a second host/VM, or hiring counsel. |
+| **v8.x** | Review v9 owner-operated defaults and any opted-in team process, then the v10 intake boundary below. | Enabling a formal team process by default. |
+| **v9.x** | v10 changes NEW project intake only for primary stack selection (SRC-8). Review any scripts that create repositories. | Converting existing projects to .NET or obtaining retroactive approval. |
+
+## v10 intake migration
+
+For NEW projects, evaluate a supported .NET LTS first. Put the primary language and framework first,
+including `dotnet` for CLI and library projects. For a different primary stack, provide the reviewed
+[management decision](../../intake/STACK-DECISION.md) in the target before running scaffold, including dry runs.
+Do not reorder an existing stack merely to pass validation. For ADOPT and UPGRADE, preserve the
+approved existing technology and review only actual changes. No workflow job or input is renamed.
+For both NEW and ADOPT, reconcile missing derivable capabilities before generation. Existing pinned
+callers continue using their published contract until an authorized upgrade.
 
 ## GitHub Free private branches: real protection versus compensating review
 

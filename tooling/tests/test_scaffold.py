@@ -97,6 +97,25 @@ class SelectedScaffolding(unittest.TestCase):
                 self.assertNotIn("check-full: check", makefile)
                 self.assertNotEqual(subprocess.run(["make", "test"], cwd=root, capture_output=True).returncode, 0)
 
+    def test_example_schema_resolves_locally(self):
+        example = ROOT / "intake/kavosh.project.example.json"
+        hint = json.loads(example.read_text(encoding="utf-8"))["$schema"]
+        self.assertEqual(json.loads((example.parent / hint).read_text(encoding="utf-8")), scaffold.SCHEMA)
+
+    def test_missing_database_capability_stops_before_writes(self):
+        for options in ([], ["--adopt"], ["--dry-run"]):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                m = self.manifest()
+                m["capabilities"].remove("migration")
+                (root / "kavosh.project.json").write_text(json.dumps(m))
+                run = subprocess.run([sys.executable, str(ROOT / "scripts/scaffold.py"), temp, *options],
+                                     capture_output=True, text=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("CAP-2", run.stderr)
+                self.assertIn("migration", run.stderr)
+                self.assertEqual({p.name for p in root.iterdir()}, {"kavosh.project.json"})
+
     def staging_manifest(self, caller=".github/workflows/rc.yml"):
         m = self.manifest(method="pull-build")
         m["acceptance"] = {"mode": "continuous", "assurance": "risk-based"}

@@ -5,7 +5,7 @@ Every selected profile runs real tools, a passing control and seeded defects.
 Missing tools fail instead of silently skipping. See tooling/fixtures/README.md.
 """
 import argparse
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import os
@@ -108,7 +108,7 @@ def package_fixture():
 
 def migration_fixture():
     with isolated("migration") as (root, _env):
-        with sqlite3.connect(root / "database.sqlite") as db:
+        with closing(sqlite3.connect(root / "database.sqlite")) as db:
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("CREATE TABLE documents(id INTEGER PRIMARY KEY, title TEXT NOT NULL)")
             db.execute("INSERT INTO documents VALUES(1,'retained')")

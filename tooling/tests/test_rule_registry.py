@@ -14,6 +14,11 @@ class RuleRegistryContract(unittest.TestCase):
         actual = json.loads((ROOT / "standard" / "rules.registry.json").read_text(encoding="utf-8"))
         self.assertEqual(actual, rr.build_registry())
 
+    def test_capability_rules_first_appeared_in_2_1(self):
+        versions = {r["id"]: r["lifecycle"]["introducedAtOrBefore"] for r in rr.parse_rules()}
+        for rule in ("CAP-1", "CAP-2"):
+            self.assertEqual(versions[rule], "v2.1.0")
+
     def test_registry_has_every_rule_once(self):
         registry = rr.build_registry()
         ids = [rule["id"] for rule in registry["rules"]]
