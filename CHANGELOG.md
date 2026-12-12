@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.1.0](https://github.com/bagdeli/KavoshStart/compare/v10.0.0...v10.1.0) (2026-12-12)
+
+
+### Features
+
+* **security:** default local web login to ASP.NET Core Identity and scope MFA by risk ([#234](https://github.com/bagdeli/KavoshStart/issues/234)) ([2a8c642](https://github.com/bagdeli/KavoshStart/commit/2a8c642c61c2e77cea62476cbb44830aa082728c))
+
 ## [10.0.0](https://github.com/bagdeli/KavoshStart/compare/v9.1.3...v10.0.0) (2026-12-12)
 
 
