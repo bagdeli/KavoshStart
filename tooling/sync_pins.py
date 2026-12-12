@@ -11,8 +11,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTION_RE = re.compile(
-    r"^(?P<prefix>[ \t]*-[ \t]+uses:[ \t]*)"
-    r"(?P<action>[^@ \t]+)@(?P<ref>[^ \t#]+)"
+    # Skip YAML block scalars, including shell commands containing example steps.
+    r"^(?P<block>(?P<indent> *)(?:- +)?[\w-]+: *[|>][-+0-9]* *(?:#.*)?"
+    r"(?:\n(?:(?P=indent) +.*|[ \t]*(?=\n|$)))*)"
+    r"|^(?P<prefix> *(?:- +)?uses:[ \t]*)"
+    r"(?P<action>[^@\s]+)@(?P<ref>[^\s#]+)"
     r"(?P<suffix>[ \t]+#.*)?$",
     re.MULTILINE,
 )
@@ -23,7 +26,7 @@ def extract_pins(text, source="<workflow>"):
     pins = {}
     for match in ACTION_RE.finditer(text):
         action, ref = match.group("action"), match.group("ref")
-        if not SHA_RE.fullmatch(ref):
+        if not ref or not SHA_RE.fullmatch(ref):
             continue
         pin = (ref, match.group("suffix") or "")
         if action in pins and pins[action] != pin:
