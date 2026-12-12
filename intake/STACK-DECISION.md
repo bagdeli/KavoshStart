@@ -26,7 +26,7 @@
   "languages": ["python"],
   "frameworks": ["example-runtime"],
   "reason": "The mandated host executes only this runtime.",
-  "approvedBy": "<management approver>",
+  "approvedBy": "<authorized owner>",
   "evidence": "<decision reference>"
 }
 ```

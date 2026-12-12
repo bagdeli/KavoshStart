@@ -1,6 +1,6 @@
 # OPTIONAL receipt integration for explicitly opted-in continuous projects
 
-No project needs independent GitHub Apps, a second person, an external evidence store or this transport simply because it is T2, financially sensitive or managed by a solo owner. This reference code remains available only when the owner deliberately adopts an attested continuous contract and accepts the operational costs. `acceptance.mode=none` uses actual source CI plus owner-controlled release decisions without invoking this tool.
+Use this library only for custom technical results. Native CI and step mappings work without it. See [ACC-3](../standard/11-continuous-acceptance.md).
 
 The repository delivers a verifier, artifact/JUnit publisher library and bounded
 GitHub.com transport. It does not run a hosted attestation or human-login service.
@@ -35,8 +35,7 @@ def inspect_request(repository, installation_token, admitted_digest, request):
 Read access needs repository metadata, contents, issues, pull requests, Actions
 and checks. Only an admitted publisher needs `checks: write`. Request only the
 repositories and permissions actually needed. The transport neither obtains nor
-refreshes installation tokens and never uses the product's token as independent
-attestation authority. It does not implement manual evidence or human decisions.
+refreshes installation tokens. Keep publisher credentials outside product jobs.
 
 The client is fixed to the configured repository and documented GitHub.com API
 paths. Metadata redirects are rejected. An artifact request is constructed from
@@ -58,11 +57,10 @@ separation, limits, malformed JSON and ambiguous writes. The required self-check
 also downloads its own finalized six-profile conformance artifact with read-only
 permissions, verifies the real digest and report, and rejects a modified copy.
 It does not create an attestation check or alter the default empty producer policy.
-The live smoke is transport proof, not a synthetic claim of independent approval.
+The smoke test covers transport only.
 
 Completion of this repository's engineering work does not complete installation:
-real App admission, external policy-digest custody, short-lived credentials and
-independent human authentication remain explicit installation prerequisites.
+custom evidence publishing needs a trusted policy digest and short-lived App credentials.
 Consumer-specific assertion mappings, evidence and adoption are owned by each
 separately authorized project. They are not a prerequisite for delivering the
 reference library, and must never be marked performed merely to close code work.

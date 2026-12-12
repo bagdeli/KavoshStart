@@ -143,7 +143,7 @@ def team_process(m):
 
 
 def standard_lifecycle_problems(m):
-    """STD-2 / ACC-1: explicit opt-in, never silently mandate attestors from tier."""
+    """STD-2 / ACC-1: track scope only when enabled."""
     out = []
     adoption = m.get("adoptionPhase") is True
     out.append(("fail" if adoption else "ok", "STD-2", "Legacy adoption mode is closed",
@@ -153,7 +153,7 @@ def standard_lifecycle_problems(m):
         out.append(("fail", "ACC-1", "Selected acceptance profile", "mode must be none or continuous"))
     else:
         out.append(("ok", "ACC-1", "Selected acceptance profile",
-                    "owner-operated: no continuous acceptance or independent Apps" if mode == "none"
+                    "owner-operated: standard delivery" if mode == "none"
                     else "continuous explicitly selected; release-scope evidence applies"))
     return out
 
@@ -489,7 +489,7 @@ def runner_manifest_problems(m):
                     r"[.]github/workflows/[A-Za-z0-9._-]+[.]ya?ml#[A-Za-z0-9_-]+", route)
                 why = runner_label_problem(alternate, slug, allow_existing)
                 if not valid_route or why:
-                    out.append(("fail", "CI-2", "Per-job runner selector", 
+                    out.append(("fail", "CI-2", "Per-job runner selector",
                                 "requires a literal .github/workflows/file.yml#job path and safe complete labels"
                                 + (f"; {why}" if why else "")))
     return out
@@ -929,9 +929,6 @@ def acceptance_scope_problems(m):
     problems = []
     if scope.get("schemaVersion") != 1:
         problems.append("schemaVersion must be 1")
-    assurance = (m.get("acceptance") or {}).get("assurance")
-    if assurance not in ("attested", "risk-based"):
-        problems.append("continuous acceptance requires an explicit attested or risk-based assurance choice; ask the owner before introducing independent Apps")
     target = scope.get("targetRelease")
     tm = ACCEPTANCE_RELEASE_RE.fullmatch(target or "")
     if not tm:
@@ -1178,7 +1175,7 @@ def change_risk_problems(body, files, bot=False, structured=True):
         effective = "critical" if declared == "critical" else "high"
         understated = declared is not None and RISK_ORDER[declared] < RISK_ORDER["high"]
         out.append(("fail" if understated else "warn", "CR-2", "Sensitive/control-plane change risk floor",
-                    f"effective risk={effective}; {', '.join(sensitive[:5])}; actual owner decision and focused checks required, not a second reviewer"))
+                    f"effective risk={effective}; {', '.join(sensitive[:5])}; actual owner decision and focused checks required"))
     else:
         out.append(("ok", "CR-2", "Risk floor", "no machine-detected high-risk path; review behavioral risks too"))
     return out, effective
@@ -1234,7 +1231,7 @@ def check_pr(m, event, repo):
         add(level, rule, t, d)
     visual_files = ui_render_files(files)
     if m.get("ui", {}).get("kind", "none") != "none" and visual_files:
-        # Verify a claimed Actions comparison. No reviewer, approval or link is required.
+        # Verify the Actions comparison only when cited.
         if re.search(r"(?im)^UI evidence:\s*https://github\.com/\S+/actions/runs/", body or ""):
             try:
                 level, info = verified_visual_review(repo, pr, body, gh)
@@ -1243,7 +1240,7 @@ def check_pr(m, event, repo):
             add(level, "UI-2", "Cited visual comparison", info)
         else:
             add("warn", "UI-2", "Check the affected rendering",
-                "Use the smallest relevant render or interaction check. No reviewer or extra workflow required. No visual CI result inferred.")
+                "Use the smallest relevant render or interaction check. No visual CI result inferred.")
     else:
         add("ok", "UI-2", "No render evidence needed", "PR has no visual UI changes")
 

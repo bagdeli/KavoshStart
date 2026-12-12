@@ -1,38 +1,26 @@
-# OPTIONAL team continuous acceptance — receipt producer contract v1
+# Release scope and evidence
 
-This guide is **NOT a default T2 requirement**. The scaffold installs its scope/policy files only after a project owner explicitly selects `acceptance.mode=continuous` during intake. Solo ownership uses `acceptance.mode=none`: normal source CI and honest owner decisions, **no second human, no separate GitHub Apps and no AC register**. Explicit attested mode means real technical App administration; it is not automatically selected from Tier/risk/AGPL. Project-specific security and legal duties remain applicable.
+Use this folder only for `acceptance.mode=continuous`. Default projects use `none`.
+The same owner decides acceptance at every risk level. Keep status in GitHub.
 
-**If continuous is explicitly enabled**, the owner must also explicitly choose `acceptance.assurance=risk-based` or `attested`, knowing the dependency cost. Risk-based uses real exact-source CI for low/medium CI-only items with no dedicated publisher. High/critical, deferred or specialist items within the chosen continuous contract still require attested proof; omitting assurance is no longer silently interpreted as consent to build Apps. The source-only `Accepted-By` marker is not proof that a human personally authenticated.
+## Use existing Actions results
 
-`scope.json` declares release intent only. It never stores acceptance status.
-`security/receipt-policy.json` is a reviewed trust policy, not a status ledger.
-The opt-in scaffold deliberately has **no trusted producers**. It cannot claim a successfully attested release until the owner actually selects, installs and admits its needed producers; do not create services simply to classify the project as T2.
-Do not invent App IDs, authentication, artifacts, assertions, or accepted states.
+List the release target and nonempty items in `scope.json`. Include CI for every item and a real test for high or critical risk.
+For example, select a step already exercising the integration in the declared CI workflow.
 
-## Admission decision before enabling
+```json
+{"schemaVersion":1,"targetRelease":"v1.0.0","items":[{
+  "id":"AC-001","issue":12,"owner":"example-owner","risk":"high",
+  "evidence":["ci","test"],
+  "assertions":{"ci":["repository::required"],"test":["step::Integration"]}
+}]}
+```
 
-Record once in the existing project intake decision: owner-managed or genuine multi-person team, yes/no independent technical attestation, estimated App credential/hosting cost and who can administer them. If the owner says no, leave the entire advanced protocol off. Do not reinterpret a missing App as a request for a second employee or paid service.
+The required job must succeed on the current attempt. Each `step::` name must match a unique completed, successful step on the same workflow run and source. Map only checks that actually exercise the named behavior. No policy file is needed for these mappings.
 
-## Trust and operating boundary
+In the canonical Issue include `Accepted-By: @example-owner`, `Acceptance-Merged-SHA` and `Acceptance-Evidence-Run` with the exact same-repository CI run URL. The item owner closes the Issue as completed after the evidence is ready. Squash evidence from the PR head also needs `Acceptance-Evidence-PR` and an identical Git tree. Preserve the source and dependency checks below.
 
-The reference adapter accepts digest-pinned JSON in a dedicated GitHub App check's
-`output.text`. Product Actions tokens and agent connector identities are not
-independent publishers. The decision publisher is a **separate technical App identity** from evidence publishers for explicitly opted-in attested outcomes; this is **not a requirement for a second person**.
-An owner must select/install and review the real services; this template does not
-install an App or grant it credentials. Never put the attestor's private key/token
-in product jobs or an agent-accessible workspace.
-
-The evidence publisher must read actual immutable run artifacts, derive assertion
-outcomes, and verify their source. The decision publisher must authenticate the
-human outside the agent's credentials and bind their actual decision to the exact
-scope and evidence digests. An API that stamps caller-provided `pass` JSON without
-checking the evidence is **not** a conforming attestor. The gate verifies App
-identity and bindings; it does not independently prove the truth of a dishonest
-attestor or automatically understand every product requirement.
-
-Policy edits require security/control-plane review. A maintainer who can bypass
-that review can replace the trust policy; this protocol is not a substitute for
-protecting repository administration, the merge path, and attestor credentials.
+For a real deferral, set `deferredTo` and `deferIssue` in scope. The owner closes that Issue with matching `Defer-Approved-By: @example-owner` and `Defer-To: v1.1.0` for a future target. Report the item as deferred.
 
 ## Optional Test staging
 
@@ -92,38 +80,32 @@ jobs:
 
 Each referenced assertion must be declared under that item's `assertions.test`
 in `acceptance/scope.json`, and its actual test contract must check each mapped
-prerequisite. Repeating an integrated assertion ID does not itself prove
-coverage. For every scope item, the gate also verifies all
-declared test/security/migration receipts and a successful required CI run on
-the exact staging SHA. Issues may remain open and use `Staging-Merged-SHA`,
-`Staging-CI-Run`, `Staging-Test-Evidence`, `Staging-Security-Evidence`, and
-`Staging-Migration-Evidence` markers. Staging rejects deferred scope items.
-It does not complete final acceptance: UI and independent owner approval remain
-pending, and the existing ACC-3 gate stays unchanged.
+prerequisite. For each scope item verify all
+declared test/security/migration checks against the exact staging SHA. Staging uses
+`Staging-Merged-SHA` and `Staging-CI-Run`. Use the same step names, or for custom
+evidence use `Staging-Test-Evidence`, `Staging-Security-Evidence` and
+`Staging-Migration-Evidence` as applicable. Staging rejects deferred scope items.
+Issues may remain open until final product and UI verification.
 
-## Policy
+## Custom technical results only
 
-Each `producers` key is `ci`, `test`, `ui`, `security`, `migration`, `approval` or
-`defer`. Configure only actual required kinds, with:
+For assertion IDs outside the native mappings, configure the corresponding
+`ci`, `test`, `ui`, `security` or `migration` producer under `producers` in
+`security/receipt-policy.json` with schemaVersion 1 and maxAgeDays from 1 to 365.
 
 - `appId`: the real dedicated GitHub App's numeric ID, never a user ID;
 - `checkName`: the exact check name published by that App;
-- `mode`: `actions`, `actions-external`, `manual`, or `decision`;
+- `mode`: `actions`, `actions-external` or `manual`;
 - `workflow` and `job`: exact repository workflow path and native job name for
   `actions` and `actions-external`; `ci` always requires native successful CI.
 
 The optional `actions-external` mode is CI-only. It keeps the same dedicated-App,
 exact workflow/run/attempt/job/source/status and chronology checks as `actions`,
 but replaces the Actions artifact lookup with a required immutable
-`externalEvidenceDigest`. The independent App must itself inspect the exact
+`externalEvidenceDigest`. The configured App must itself inspect the exact
 source run and attest that required artifacts and original evidence were kept
 under owner-held custody and passed readback. The verifier does not fetch a supplied
-URL. Default `actions` mode and the final ACC-3 decision flow are unchanged.
-
-`approval` and `defer` require `decision` mode and their App ID must differ from
-all evidence App IDs. `maxAgeDays` is a reviewed finite validity bound (1..365).
-The same evidence App may serve multiple evidence kinds. A manual UAT attestor
-may use `manual` for a non-CI kind. No URL from an Issue is followed externally.
+URL. A single configured publisher can supply all technical results.
 
 ## Scope assertions and reuse
 
@@ -152,12 +134,9 @@ is a reviewed dependency contract, not automatic dependency discovery.
 
 ## Receipt and marker format
 
-A canonical Issue retains `Accepted-By`, `Acceptance-Merged-SHA` and
-`Acceptance-Evidence-Run` (the required CI run) for base provenance. It additionally
-needs `Acceptance-CI-Receipt`, the applicable `Acceptance-Test-Evidence`,
-`Acceptance-UI-Evidence`, `Acceptance-Security-Evidence`,
-`Acceptance-Migration-Evidence`, and `Acceptance-Decision-Evidence`.
-All these receipt markers use exactly:
+Only custom evidence uses `Acceptance-CI-Receipt`, `Acceptance-Test-Evidence`,
+`Acceptance-UI-Evidence`, `Acceptance-Security-Evidence` or `Acceptance-Migration-Evidence`
+as applicable. Each link has this format:
 
 ```text
 https://api.github.com/repos/OWNER/REPO/check-runs/ID#sha256:HEX
@@ -170,7 +149,7 @@ Use `tooling/src/receipts.py::receipt_digest` rather than reimplementing this.
 Duplicate JSON keys/markers, malformed links, shared publishers and missing,
 changed, failed, expired or deleted receipts are not accepted. Canonicalization
 allows harmless JSON whitespace, not content changes. A check ID alone is mutable;
-the digest and independent decision bind the accepted content.
+the pinned digest binds its content.
 
 The JSON object has these required fields:
 
@@ -178,7 +157,7 @@ The JSON object has these required fields:
 schemaVersion: 1
 repository: exact owner/repo
 acceptanceId: AC-NNN
-kind: ci | test | ui | security | migration | approval | defer
+kind: ci | test | ui | security | migration
 targetRelease: same release as scope
 scopeDigest: receipt_digest(the entire scope item)
 policyDigest: receipt_digest(the complete receipt policy)
@@ -192,8 +171,7 @@ outcome: pass
 The check's `head_sha`, publisher, name, success and completion time must match.
 Evidence receipts bind the accepted merged SHA; base CI separately supports the
 explicit verified PR-head/squash bridge. Do not relabel pre-merge evidence as
-post-merge typed evidence. A decision may attest a later candidate only when the
-reviewed source-reuse contract is satisfied.
+post-merge typed evidence. Reuse requires an unchanged source as described above.
 
 ### Automated evidence
 
@@ -220,47 +198,10 @@ external evidence and retention, without exposing private UAT material or asking
 the gate to fetch arbitrary URLs. The App, not an editable `Accepted-By` line,
 is the trust boundary. CI cannot use this manual adapter.
 
-### Independent acceptance decision
-
-An `approval` receipt includes `subject` equal to the item's owner, `decision`
-set to `accept`, and `bindingsDigest` computed from exactly:
-
-```text
-{
-  "mergedSha": Acceptance-Merged-SHA marker,
-  "ciRun": Acceptance-Evidence-Run marker,
-  "evidence": { required kind: exact corresponding receipt marker value }
-}
-```
-
-Its issuance must follow the bound evidence's completion. Changing a receipt,
-release scope, or policy requires a new actual decision, not editing a marker.
-
-A defer keeps the future `deferredTo` and `deferIssue` in the versioned scope. The
-closed defer Issue has `Defer-Approved-By` and `Defer-Decision-Evidence`; the App
-receipt has `kind: defer`, `subject: owner`, `decision: defer`, and
-`bindingsDigest = receipt_digest({"deferredTo": item.deferredTo,
-"deferIssue": item.deferIssue})`. The same source, policy and expiry checks apply.
-
-## Migration and proof limits
-
-Do not promote historical work from Issue closure or the presence of code. Keep
-existing granular product ledgers; choose independently decidable acceptance
-units rather than making one Issue per tiny test or one item for the entire ERP.
-Prepare scope assertions and reviewed publisher policy, obtain genuine evidence
-and decisions, and verify Health and Release using the same source version.
-Health distinguishes declared marker closure from verified receipts.
-
-These validators and fixtures do not install an attestor, certify real UAT, prove
-all transitive inputs automatically, or authorize release/deployment. A missing
-trusted service remains an explicit rollout blocker. The change tightens the
-proof contract for upgraded consumers; do not silently upgrade unrelated projects
-or pin a version that has not actually been released.
-
 ## Reference evidence-publisher integration
 
 `tooling/artifact_receipt.py` closes the automated artifact-to-receipt path. Use
-it only in the independently administered evidence service, not product CI. The
+it only in the evidence service, not product CI. The
 service supplies an authenticated GitHub JSON API, a bounded artifact downloader,
 and a **reviewed policy digest pinned outside the product repository**. Taking
 that digest from an untrusted request would let the product admit its own policy.
@@ -289,10 +230,4 @@ Issue URL. It must use GitHub's artifact download endpoint, bound streaming byte
 validate HTTPS storage redirects, and **not forward GitHub credentials to a
 storage redirect**. Authentication, transport, installation and secret custody
 remain responsibilities of the admitted service. This adapter does not silently
-install a service or provide a human-decision authentication implementation.
-
-Before operational admission, run a genuine service test for each admitted kind:
-real artifact and exact workflow/job; tampered/failed artifact rejection; actual
-App publisher readback; independent owner decision bound to the new evidence;
-then matching Health and Release verdicts. Keep these real checks separate from
-the offline fixtures, whose transport/App identities are deliberately synthetic.
+install a service or change product repositories.

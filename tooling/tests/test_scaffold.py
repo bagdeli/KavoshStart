@@ -18,9 +18,10 @@ class StandardPin(unittest.TestCase):
         self.assertFalse(scaffold.include_template("tier/T2", ".github/workflows/ai-review.yml", owner))
         self.assertFalse(scaffold.include_template("common", "docs/THIRD_PARTY.md", owner))
 
-    def test_ACC1_positive_explicit_team_acceptance_installs_only_selected_contract(self):
-        m = {"tier": "T2", "acceptance": {"mode": "continuous", "assurance": "attested"}}
+    def test_ACC1_positive_explicit_acceptance_installs_only_selected_contract(self):
+        m = {"tier": "T2", "acceptance": {"mode": "continuous"}}
         self.assertTrue(scaffold.include_template("tier/T2", "acceptance/scope.json", m))
+        self.assertFalse(scaffold.include_template("tier/T2", "acceptance/security/receipt-policy.json", m))
         self.assertFalse(scaffold.include_template("tier/T2", ".github/workflows/ai-review.yml", m))
         self.assertTrue(scaffold.include_template("common", "PROJECT.md", m))
 

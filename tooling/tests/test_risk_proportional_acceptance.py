@@ -1,4 +1,4 @@
-"""Risk-based native acceptance proves only required CI; legacy attested remains strict."""
+"""ACC-3 verifies actual GitHub Actions results across risk levels."""
 import sys
 import unittest
 from pathlib import Path
@@ -16,7 +16,7 @@ def native():
 
 
 class RiskBasedAcceptance(unittest.TestCase):
-    def test_ACC3_positive_native_required_ci_no_attestor(self):
+    def test_ACC3_positive_native_required_ci(self):
         f = native()
         f.fail_paths.add("contents/" + rv.RECEIPT_POLICY)
         result = f.report()
@@ -43,7 +43,7 @@ class RiskBasedAcceptance(unittest.TestCase):
         self.assertTrue(result["problems"])
         self.assertTrue(any("native source invalid" in p for p in result["problems"]))
 
-    def test_ACC3_negative_specialist_or_arbitrary_assertion_requires_attestor(self):
+    def test_ACC3_negative_unmapped_specialist_assertions_fail(self):
         for ev, assertions in (
             (["ci", "test"], {"ci": ["repository::required"], "test": ["domain::deny"]}),
             (["ci"], {"ci": ["business::assertion"]}),
@@ -56,23 +56,57 @@ class RiskBasedAcceptance(unittest.TestCase):
                 f.seal()
                 self.assertTrue(f.report()["problems"])
 
-    def test_ACC3_negative_high_risk_and_deferred_remain_independent(self):
-        for high, deferred in ((True, False), (False, True)):
-            f = native()
-            if high:
-                f.item["risk"] = "critical"
-            if deferred:
-                f.item.update(deferredTo="v1.1.0", deferIssue=13)
-            f.policy["producers"] = {}
-            f.seal()
-            self.assertTrue(f.report()["problems"])
+    def test_ACC3_positive_critical_uses_real_steps_for_all_profiles(self):
+        for profile in (None, "risk-based", "attested"):
+            for risk in ("high", "critical"):
+                with self.subTest(profile=profile, risk=risk):
+                    f = native()
+                    if profile is None:
+                        f.manifest["acceptance"].pop("assurance")
+                    else:
+                        f.manifest["acceptance"]["assurance"] = profile
+                    f.item.update(risk=risk, evidence=["ci", "test"],
+                                  assertions={"ci": ["repository::required"], "test": ["step::Integration"]})
+                    f.seal()
+                    f.body = f.body.split("Acceptance-CI-Receipt:")[0]
+                    self.assertEqual(f.report(), {"verified": ["AC-001"], "deferred": [], "problems": []})
+                    self.assertFalse(any(rv.RECEIPT_POLICY in path or "/check-runs/" in path for path in f.calls))
 
-    def test_ACC3_negative_default_legacy_attested_remains_strict(self):
+    def test_ACC3_positive_multi_job_step_on_same_attempt(self):
         f = native()
-        f.manifest["acceptance"].pop("assurance")
-        f.policy["producers"] = {}
+        f.item.update(risk="high", evidence=["ci", "test"],
+                      assertions={"ci": ["repository::required"], "test": ["step::Integration"]})
         f.seal()
+        checks = f.objects["actions/runs/99/attempts/1/jobs?per_page=100&page=1"]
+        suite = {**f.job, "id": 101, "name": "integration"}
+        checks["jobs"].append(suite)
+        f.job["steps"] = []
+        self.assertEqual(f.report()["problems"], [])
+        suite["head_sha"] = CANDIDATE
         self.assertTrue(f.report()["problems"])
+
+    def test_ACC3_negative_missing_test_or_invalid_attempt_step(self):
+        f = native()
+        f.item["risk"] = "critical"
+        self.assertIn("requires test evidence", ";".join(f.report()["problems"]))
+        for update in ({"steps": []}, {"run_attempt": 2}, {"conclusion": "skipped"},
+                       {"head_sha": CANDIDATE}, {"run_id": 77},
+                       {"steps": [{"name": "Integration", "status": "completed", "conclusion": "skipped"}]},
+                       {"steps": [{"name": "Integration", "status": "completed", "conclusion": "success"}] * 2}):
+            with self.subTest(update=update):
+                f = native()
+                f.item.update(risk="high", evidence=["ci", "test"],
+                              assertions={"ci": ["repository::required"], "test": ["step::Integration"]})
+                f.seal()
+                f.job.update(update)
+                self.assertTrue(f.report()["problems"])
+
+    def test_ACC3_positive_deferred_scope_uses_owner_issue(self):
+        f = native()
+        f.item.update(deferredTo="v1.1.0", deferIssue=13)
+        f.seal()
+        self.assertEqual(f.report(), {"verified": [], "deferred": ["AC-001"], "problems": []})
+        self.assertFalse(any(rv.RECEIPT_POLICY in path for path in f.calls))
 
     def test_ACC3_negative_owner_marker_is_not_an_authenticated_decision(self):
         f = native()

@@ -3,6 +3,7 @@
 # open issue labelled `kavosh:violation` so nothing is silently lost (BR-6, BR-7, PR-7).
 # A merged PR must have every required check PRESENT and SUCCESSFUL on its head commit:
 # missing, pending, failed, cancelled or skipped are all violations.
+import base64
 import json
 import os
 import re
@@ -229,7 +230,8 @@ def manual_dispatch_event(repo, expected_sha, actor, api):
     commit = api(f"repos/{repo}/commits/{expected_sha}") or {}
     message = (commit.get("commit") or {}).get("message", "")
     parents = commit.get("parents") or []
-    return {"ref": "refs/heads/main", "before": (parents[0] if parents else {}).get("sha", "0" * 40),
+    return {"ref": "refs/heads/main", "sender": {"login": actor, "type": "User"},
+            "before": (parents[0] if parents else {}).get("sha", "0" * 40),
             "after": expected_sha, "forced": False, "pusher": {"name": actor or "?"},
             "commits": [{"id": expected_sha, "message": message}]}
 
@@ -258,6 +260,46 @@ def merged_pr_for_commit(repo, sha, message, api):
     return None
 
 
+DIRECT_LINE = "Kavosh-Delivery: direct"
+
+
+def direct_requested(message):
+    lines = (message or "").rstrip().splitlines()
+    return len(lines) > 1 and lines[-1] == DIRECT_LINE and sum(
+        line.lower().startswith("kavosh-delivery:") for line in lines) == 1
+
+
+def direct_problems(event, repo, sha, api):
+    """BR-6: only the authenticated owner can deliver one linear change."""
+    before = event.get("before")
+    if (event.get("ref") != "refs/heads/main" or event.get("forced") is not False
+            or event.get("deleted") or event.get("created") or event.get("after") != sha
+            or not re.fullmatch(r"[a-f0-9]{40}", sha or "")
+            or not re.fullmatch(r"[a-f0-9]{40}", before or "") or before == "0" * 40
+            or len(event.get("commits", [])) != 1):
+        return ["**BR-6** direct delivery needs one fast-forward commit on existing main"]
+    commit = api(f"repos/{repo}/commits/{sha}") or {}
+    parents = commit.get("parents") or []
+    if (commit.get("sha") != sha or len(parents) != 1 or parents[0].get("sha") != before
+            or not direct_requested((commit.get("commit") or {}).get("message"))):
+        return ["**BR-6** direct commit or base mismatch"]
+    # Read the previous tree: a new commit cannot name its own owner.
+    raw = api(f"repos/{repo}/contents/kavosh.project.json?ref={before}") or {}
+    try:
+        prior = json.loads(base64.b64decode(raw["content"]).decode("utf-8"))
+    except (ValueError, KeyError, TypeError):
+        return ["**BR-6** previous project owner unavailable"]
+    sender = event.get("sender") or {}
+    owner = prior.get("owner", repo.split("/")[0]) if isinstance(prior, dict) else None
+    if (not isinstance(owner, str) or not owner or prior.get("repo") != repo
+            or sender.get("type") != "User" or (sender.get("login") or "").casefold() != owner.casefold()):
+        return ["**BR-6** direct delivery requires the registered owner account"]
+    # A PR cannot be recast as direct to avoid its historical checks.
+    if api(f"repos/{repo}/commits/{sha}/pulls") != []:
+        return ["**BR-6** use the existing PR and its required checks"]
+    return []
+
+
 def inspect(event, repo, required, api):
     violations = []
     required = list(dict.fromkeys(required or []))
@@ -267,15 +309,23 @@ def inspect(event, repo, required, api):
         violations.append(f"**BR-7 force-push** to `{event.get('ref')}` by @{(event.get('pusher') or {}).get('name', '?')} "
                           f"(`{(event.get('before') or '')[:7]}` → `{(event.get('after') or '')[:7]}`)")
     commits = event.get("commits") or []
+    if not commits:
+        violations.append("**BR-6** missing push history")
     if len(commits) > 1:
         violations.append(f"**BR-6** one push added {len(commits)}{'+' if len(commits) >= MAX_COMMITS else ''} commits to main "
                           f"— a squash merge always adds exactly one")
     for c in commits[:MAX_COMMITS]:
-        sha, msg = c["id"], (c.get("message") or "").splitlines()[0]
+        sha, msg = c["id"], (c.get("message") or "").partition("\n")[0]
         pr = merged_pr_for_commit(repo, sha, msg, api)
         if not pr:
+            if direct_requested(c.get("message")):
+                if set(required) != set(DEFAULT_REQUIRED):
+                    violations.append("**PR-7** use a PR for additional configured PR-only checks")
+                    continue
+                violations.extend(direct_problems(event, repo, sha, api))
+                continue
             if msg.startswith(SCAFFOLD_PREFIX) and not (api(f"repos/{repo}/commits/{sha}") or {}).get("parents"):
-                continue  # the initial scaffold of an empty repository is the single allowed direct commit
+                continue  # the initial scaffold of an empty repository is the initial setup exception
             violations.append(f"**BR-6 direct push** `{sha[:7]}` “{msg}” — no merged pull request")
             continue
         runs = historical_check_runs(repo, pr['head']['sha'], required, api)
@@ -328,6 +378,9 @@ def main():
         violations = [f"**main guard could not inspect this push** ({e}) — verify manually"]
     print("\n".join(violations) or "no violations")
     if not violations:
+        if any(direct_requested(c.get("message")) for c in event["commits"]):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                output.write("direct=true\n")
         return 0
     entry = record(repo, event, violations, gh_api)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

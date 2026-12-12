@@ -8,7 +8,7 @@ This guide does not announce a new release. The target must be an **actually pub
 2. Compare the existing tag with the published target using `CHANGELOG.md`, versioned schema and major migration guides. List affected contracts, source/runner trust, exact pins, custom tool adapters, provider ownership and relevant release/acceptance outcomes. Do **not** restart all historical requirements.
 3. Confirm real runner labels and the actual owner-accepted CI-2 least-privileged trust controls on the existing host: repository/workload scoping, restricted account, file/socket/credential separation, network boundary, untrusted-code policy. Existing correctly controlled self-hosted is allowed. No two disposable VMs, JIT registration or new server is a blanket requirement. Starting with `v7.1.0`, the **optional** `ci.runnerJobLabels` mapping permits individually scoped job selectors; older pins and consumers without this field keep their default runner choice. This never dispatches a private hosted job, grants credentials or adds a runner. A firewall alone is not local host isolation.
 4. Change the manifest tag, **all pinned reusable workflow references** and only the affected consumer-owned template/configuration/command adapters together. Preserve least privilege, exact jobs/contexts, required `enforce:true`, release identity and no unauthorized private-hosted fallback. `scaffold.py --adopt` prepares reviewable `*.kavosh-new` files, never silently overrides.
-5. **For the published v8.0.0-and-later solo-owner acceptance policy**, select `acceptance.mode=none` for owner-operated T2 unless the owner explicitly opts into continuous. Optional continuous requires an explicit assurance choice and real attestors for its high/specialist items; old attested projects are not silently converted. Existing older pins continue to use **their own published** acceptance contracts. Reuse actual source-bound outcomes without duplicating upstream tests; narrow or retire stale criteria only by a recorded owner decision.
+5. Default to `acceptance.mode=none`. Preserve existing scope and actual checks. For v11 follow the migration below.
 6. Verify **changed** manifest/schema/caller/runner/acceptance contracts plus existing semantic check/required CI on exact source. Additional specialist, performance, UI and destructive tests only when their changed risk/integration/release boundary warrants it. Static green cannot prove physical runner isolation, customer Production or a human consent decision.
 7. High-risk merge requires its own owner authorization for exact current head and normal green gates. Consumer release/Production are separate actions. In **private** GitHub, paid or metered service use including included GitHub-hosted minutes needs prior explicit **designated human billing owner** authorization for the exact action; another admin, AI or remaining quota never approves it.
 
@@ -17,20 +17,28 @@ This guide does not announce a new release. The target must be an **actually pub
 | Existing pin | Material forward changes to reconcile | Do not automatically require |
 | --- | --- | --- |
 | **v1.x** | v2 change risk/approval/command contract replaces universal PR-size gates; v2.1 capabilities and rule registry; then later major contracts. | New tests per historical requirement, a replacement of still-functional product architecture. |
-| **v2.x** | v3 continuous T2 source-bound receipt/decision integrity, v2.1 capability profiles, then v4–v6. | Fake attestors/receipts or re-certifying every upstream internal method. |
-| **v3.x** | v4 optional `acceptance.assurance=risk-based`, strict default `attested`, real source-bound UI review; then v5–v6. | Silent waiver of high/critical specialist evidence or claiming screenshots as independent human approval. |
+| **v2.x** | Check source-bound acceptance and capability profiles before later changes. | Repeating upstream suites. |
+| **v3.x** | Verify evidence against actual runs and source. | Treating a screenshot as a test result. |
 | **v4.x** | **Direct v4→v7 after the v7 tag actually exists:** reconcile v5's provider-neutral exact `ui.designSystem`/legitimate `ui.exceptionADR`, v6's restored private self-hosted/real labels/ADR and owner-scoped private-hosted consent, and v7's source-owned quality/privacy/optional migration preflight. Apply the combined schema and **all reusable caller tag pins atomically in one owner-reviewed consumer PR**. | Do not operationally install v5 or v6 first, replace a valid runner, dispatch any private hosted job, grant access, reopen old acceptance rows or authorize release merely to pass an intermediate version. |
 | **v5.x** | v6 allows appropriately isolated private Self-hosted GitHub Actions again; check `ci.runner`, actual labels/ADR, nested caller selection and explicit private-hosted consent. | Provisioning new runners or enabling private hosted minutes automatically. |
 | **v6.x** | Future **published** source-owned requirement/retirement guidance and flexible real self-hosted labels/owner-only metered consent; read that release's precise notes. | Retroactive invalidation of current pins, global specialist suites, more VMs or a second acceptance ledger. |
-| **v7.x** | The solo-owner acceptance default was published in **v8.0.0**; review its owner/team intake decisions and the selected acceptance/reviewer profile. Without a dedicated team choice, T2 can select `mode=none` without Apps. Verify unchanged CI/trust/legal duties on the project's actual risk. | Automatically downgrading a previously accepted attested contract, appointing a second reviewer, creating two Apps, a second host/VM, or hiring counsel. |
+| **v7.x** | Apply the owner-operated defaults and preserve purpose-specific CI. | Silently dropping existing obligations. |
 | **v8.x** | Review v9 owner-operated defaults and any opted-in team process, then the v10 intake boundary below. | Enabling a formal team process by default. |
 | **v9.x** | v10 changes NEW project intake only for primary stack selection (SRC-8). Review any scripts that create repositories. | Converting existing projects to .NET or obtaining retroactive approval. |
+| **v10.x** | Apply the v11 instructions below to the manifest, guards, callers and scope. | Assuming an older hook or pin supports the new path. |
+
+<a id="v11"></a>
+## v11 delivery and evidence
+
+- Upgrade all exact workflow pins and the manifest together using a PR under the old rules. Refresh `.githooks/pre-push`, agent settings, project instructions, templates and main guard. Remove obsolete automatic routing files from the prior scaffold. Keep project-specific settings. For `review`, retain only `teamProcess` if used. Drop the deprecated `acceptance.assurance` key. The scope now selects technical evidence.
+- Prefer a PR. For direct delivery only when the owner selects it, follow [BR-6](../../standard/03-branches-prs-releases.md#delivery). Confirm the previous manifest has the correct owner login or defaults to the personal repository owner. A new pin cannot change GitHub branch protection. Preserve active controls and use a PR when required.
+- Existing `continuous` keeps its scope. The named owner closes the canonical Issue after testing. Map actual Actions results with `repository::required` and `step::<exact step name>`, or keep existing custom technical evidence. Retain only the technical producer entries used by this scope. Refresh evidence when bindings change. For deferral, match the exact future target in `Defer-To`. See [ACC-3](../../standard/11-continuous-acceptance.md).
+- Smoke-test a real project change, a failing check and the selected delivery path before adopting. No automatic changes to other repositories.
 
 ## v10 agent-led delivery
 
-Omit the obsolete `review.independentHumanReview` flag. Both legacy boolean values are accepted and ignored.
-No reviewer or AI-review workflow is included. Check any separately installed rulesets and local reviewer
-workflows during authorized adoption. Do not silently override external obligations. Keep required CI,
+Check the actual deployed settings and use the schema from the target tag.
+Keep required CI,
 source checks and real owner permissions. A cited visual Actions comparison is verified on the exact head.
 Routine technical decisions are delegated to the agent in all tiers.
 

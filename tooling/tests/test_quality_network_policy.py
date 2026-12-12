@@ -14,7 +14,7 @@ class ProportionateQuality(unittest.TestCase):
         s = read("standard/11-risk-evidence-merge.md")
         self.assertIn("A — deterministic", s)
         self.assertIn("B — evaluative", s)
-        self.assertIn("human review", s)
+        self.assertIn("agent inspects the affected rendering", s)
         self.assertIn("machine comparison", s)
         self.assertIn("cannot be replaced", s)
 

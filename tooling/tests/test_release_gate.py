@@ -53,7 +53,7 @@ def acceptance_api(issue_body=None, issue_state="closed", run_conclusion="succes
         if "contents/acceptance/scope.json" in path:
             return enc(scope)
         if "/issues/13" in path:
-            return {"state": "closed", "body": "Defer-Approved-By: @bagdeli\n" if defer_approved else ""}
+            return {"state": "closed", "body": "Defer-Approved-By: @bagdeli\nDefer-To: v0.2.0\n" if defer_approved else ""}
         if "/issues/12" in path:
             return {"state": issue_state, "body": body}
         if "/compare/" in path:

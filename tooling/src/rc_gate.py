@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 import urllib.error
 import urllib.request
-from receipts import ReceiptVerifier, _json_file, receipt_marker, RECEIPT_SHA, receipt_positive, receipt_contract_problems # __EMBED_RECEIPTS__
+from receipts import ReceiptVerifier, SourceVerifier, native_steps, evidence_jobs, verify_steps, _json_file, receipt_marker, RECEIPT_SHA, receipt_positive, receipt_contract_problems # __EMBED_RECEIPTS__
 
 RC_RE = re.compile(r"^v([0-9]+)[.]([0-9]+)[.]([0-9]+)-rc[.]([0-9]+)$")
 FINAL_RE = re.compile(r"^v([0-9]+)[.]([0-9]+)[.]([0-9]+)$")
@@ -118,13 +118,12 @@ def staging_reasons(repo, sha, api, run_id, attempt, tag, env, now_fn=None):
                 or not item or not isinstance(kinds, list) or "test" not in kinds
                 or not isinstance(test_ids, list) or entry.get("assertion") not in test_ids):
             reasons.append(f"staging prerequisite {category} must map to a declared test assertion")
-    policy = _json_file(repo, "acceptance/security/receipt-policy.json", sha, api)
+    source = SourceVerifier(repo, sha, api)
     now_fn = now_fn or (lambda: datetime.now(timezone.utc))
-    verifier = ReceiptVerifier(repo, sha, policy, api, now_fn())
+    verifier = None
     markers = {"test": "Staging-Test-Evidence", "security": "Staging-Security-Evidence",
                "migration": "Staging-Migration-Evidence"}
     seen = set()
-    ci_cache = {}
     for item in items:
         if not isinstance(item, dict) or item.get("id") in seen:
             reasons.append("staging acceptance scope contains an invalid or duplicate item")
@@ -155,52 +154,30 @@ def staging_reasons(repo, sha, api, run_id, attempt, tag, env, now_fn=None):
             reasons.append(f"{item.get('id')}: Staging-Merged-SHA must equal exact staging candidate")
             continue
         bindings = {"mergedSha": sha, "stagingRun": str(run_id), "target": "test"}
+        url = receipt_marker(body, "Staging-CI-Run")
+        match = RUN_URL.fullmatch(url or "")
+        if not match or match.group(1).lower() != repo.lower():
+            reasons.append(f"{item['id']}: missing same-repository Staging-CI-Run")
+            continue
+        run_key = match.group(2)
+        ci_run = source.get(f"actions/runs/{run_key}")
+        required = (manifest.get("ci") or {}).get("requiredWorkflow") or ".github/workflows/ci.yml"
+        if (ci_run.get("id") != int(run_key) or not receipt_positive(ci_run.get("run_attempt"))
+                or ci_run.get("event") not in ("push", "workflow_dispatch")
+                or ci_run.get("status") != "completed" or ci_run.get("conclusion") != "success"
+                or ci_run.get("head_sha") != sha or ci_run.get("head_branch") != "main"
+                or (ci_run.get("repository") or {}).get("full_name") != repo
+                or (ci_run.get("head_repository") or {}).get("full_name") != repo
+                or (ci_run.get("path") or "").split("@", 1)[0] != required):
+            reasons.append(f"{item['id']}: Staging-CI-Run is not successful required-workflow evidence for the bound source")
+            continue
+        try:
+            _, jobs = evidence_jobs(ci_run, source.get)
+        except ValueError as exc:
+            reasons.append(f"{item['id']}: {exc}")
+            continue
         for kind in item.get("evidence", []):
             if kind == "ci":
-                url = receipt_marker(body, "Staging-CI-Run")
-                match = RUN_URL.fullmatch(url or "")
-                if not match or match.group(1).lower() != repo.lower():
-                    reasons.append(f"{item['id']}: missing same-repository Staging-CI-Run")
-                    continue
-                run_key = match.group(2)
-                if run_key not in ci_cache:
-                    ci_run = api(f"repos/{repo}/actions/runs/{run_key}") or {}
-                    required = (manifest.get("ci") or {}).get("requiredWorkflow") or ".github/workflows/ci.yml"
-                    ci_attempt = ci_run.get("run_attempt")
-                    if (ci_run.get("id") != int(run_key) or not receipt_positive(ci_attempt)
-                            or ci_run.get("event") not in ("push", "workflow_dispatch")
-                            or ci_run.get("status") != "completed" or ci_run.get("conclusion") != "success"
-                            or ci_run.get("head_sha") != sha or ci_run.get("head_branch") != "main"
-                            or (ci_run.get("repository") or {}).get("full_name") != repo
-                            or (ci_run.get("head_repository") or {}).get("full_name") != repo
-                            or (ci_run.get("path") or "").split("@", 1)[0] != required):
-                        ci_cache[run_key] = "Staging-CI-Run is not successful required-workflow evidence for the bound source"
-                    else:
-                        # Enumerate the exact latest API-reported attempt. A partial job list
-                        # or an older attempt can never stand in for its required job.
-                        job_rows, page, complete = [], 1, False
-                        while page <= 10:
-                            job_page = api(
-                                f"repos/{repo}/actions/runs/{run_key}/attempts/{ci_attempt}/jobs?per_page=100&page={page}") or {}
-                            batch = job_page.get("jobs") if isinstance(job_page, dict) else None
-                            if not isinstance(batch, list):
-                                break
-                            job_rows.extend(batch)
-                            if len(batch) < 100:
-                                complete = True
-                                break
-                            page += 1
-                        if not complete:
-                            ci_cache[run_key] = "could not completely enumerate Staging-CI-Run jobs"
-                        elif not any(isinstance(job, dict) and job.get("name") == "required"
-                                     and job.get("run_id") == int(run_key) and job.get("run_attempt") == ci_attempt
-                                     and job.get("head_sha") == sha and job.get("status") == "completed"
-                                     and job.get("conclusion") == "success" for job in job_rows):
-                            ci_cache[run_key] = "required job in Staging-CI-Run did not succeed"
-                        else:
-                            ci_cache[run_key] = None
-                if ci_cache[run_key]:
-                    reasons.append(f"{item['id']}: {ci_cache[run_key]}")
                 continue
             if kind == "ui":
                 # Test staging never substitutes for UI evidence or final acceptance.
@@ -210,10 +187,17 @@ def staging_reasons(repo, sha, api, run_id, attempt, tag, env, now_fn=None):
                 continue
             link = receipt_marker(body, markers.get(kind, ""))
             try:
+                steps = native_steps(item, kind)
+                if steps:
+                    verify_steps(ci_run, jobs, steps)
+                    continue
+                if verifier is None:
+                    policy = _json_file(repo, "acceptance/security/receipt-policy.json", sha, api)
+                    verifier = ReceiptVerifier(repo, sha, policy, api, now_fn())
                 verifier.verify(item, target, kind, link, bindings)
             except (ValueError, TypeError, KeyError, RuntimeError, OSError) as exc:
                 reasons.append(f"{item.get('id')}/{kind}: {str(exc) if isinstance(exc, ValueError) else type(exc).__name__}")
-    if verifier.valid_until and verifier.valid_until <= now_fn():
+    if verifier and verifier.valid_until and verifier.valid_until <= now_fn():
         reasons.append("staging receipts expired during verification")
     return reasons
 

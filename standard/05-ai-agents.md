@@ -11,12 +11,12 @@
 | محدوده | نتیجهٔ روشن و عدم گسترش خودسرانه | Spec برای ابهام/وابستگی مهم؛ نه هر تغییر |
 | معماری | استفاده از مالک canonical موجود؛ نه پیاده‌سازی موازی | تصمیم جدید دربارهٔ مرز سرویس/داده/API پیش از کار وابسته |
 | کیفیت | بررسی واقعی رفتار متاثر و گزارش نتیجه | تست منفی auth/data، migration و integration در مرز مربوط |
-| تحویل | PR منسجم، CI واقعی، هویت سورس | برای پروژهٔ بزرگ عامل ترتیب تغییرها و آزمون را انتخاب می‌کند. هیچ اندازه‌ای بازبین یا رأی دوم نمی‌خواهد. |
+| تحویل | PR منسجم، CI واقعی، هویت سورس | برای پروژهٔ بزرگ عامل ترتیب تغییرها و آزمون را انتخاب می‌کند. |
 | اختیار | اقدام در دامنهٔ مجوز موجود | تصمیم تازه برای ریسک بالا، دادهٔ ماندگار، هزینه یا انتشار/Production جدید |
 
 ## نقش‌ها
 
-مالک هدف، اولویت و تصمیم‌های پرخطر را تعیین می‌کند؛ عامل اجرا، تست و گزارش صادقانه را انجام می‌دهد. عامل در دامنهٔ مصوب تصمیم‌های فنی را بدون توقف برای تأیید مرحله‌ای می‌گیرد. بازبین جداگانه لازم نیست و عامل نباید تأیید انسانی را جعل کند. ماشین فقط آنچه واقعاً اندازه گرفته را تأیید می‌کند؛ وجود توضیح PR به‌تنهایی اثبات کیفیت توضیح نیست.
+مالک هدف، اولویت و تصمیم‌های پرخطر را تعیین می‌کند؛ عامل اجرا، تست و گزارش صادقانه را انجام می‌دهد. عامل در دامنهٔ مصوب تصمیم‌های فنی را بدون توقف برای تأیید مرحله‌ای می‌گیرد. عامل نباید تأیید انسانی را جعل کند. ماشین فقط آنچه واقعاً اندازه گرفته را تأیید می‌کند؛ وجود توضیح PR به‌تنهایی اثبات کیفیت توضیح نیست.
 
 ## فایل‌های دستورالعمل
 
@@ -45,7 +45,7 @@ Runner خصوصیِ موجود با ورودی مورداعتماد و داده�
 Use the project's pinned KavoshStart contract and START.md WORK. Stay in this repository and the authorized scope.
 Reuse settled decisions. State the intended outcome, existing implementation owner and focused verification plan.
 Change the smallest complete slice; keep API/data/UI callers consistent. Do not introduce duplicate services or rules.
-Use the existing task or PR; do not manufacture an Issue, Spec or second reviewer. Run relevant checks and real required CI.
+Use the existing task or PR. Run relevant checks and real required CI.
 Report results, NOT_RUN/N/A reasons and residual risk. Preserve source, secret and release boundaries.
 Block only the affected unsafe/unresolved action; continue unrelated authorized work. Never fabricate PASS or bypass protections.
 ```

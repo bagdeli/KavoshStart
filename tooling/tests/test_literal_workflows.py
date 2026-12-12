@@ -14,6 +14,15 @@ class LiteralEmbeddedWorkflows(unittest.TestCase):
             with self.subTest(template=template):
                 builder.build(template, source)
 
+    def test_direct_delivery_runs_exact_file_governance_in_main_guard(self):
+        text = builder.build("kavosh-main-guard.yml", "main_guard.py")
+        self.assertNotIn("__GOVERNANCE__", text)
+        self.assertIn("if: steps.audit.outputs.direct == 'true'", text)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$EXPECTED"', text)
+        self.assertIn("persist-credentials: false", text)
+        self.assertIn("check_files(m or {}, repo)", text)
+        self.assertIn("python3 -I -", text)
+
     def test_rc_wrappers_keep_legacy_permissions_and_isolate_staging_permissions(self):
         legacy = builder.build("kavosh-rc.yml", "rc_gate.py")
         staging = builder.build("kavosh-test-staging.yml", "rc_gate.py")

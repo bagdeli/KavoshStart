@@ -131,6 +131,34 @@ class MainGuard(unittest.TestCase):
         violation = mg.inspect(push(("m1", "feat: x")), REPO, [], api_for())
         self.assertTrue(any("configuration error" in v for v in violation))
 
+    def test_BR6_owner_direct_requires_prior_owner_and_exact_linear_push(self):
+        import base64
+        import copy
+        import json
+        sha, previous = "c" * 40, "b" * 40
+        message = "feat: scoped change\n\nKavosh-Delivery: direct"
+        event = push((sha, message))
+        event["sender"] = {"login": "owner", "type": "User"}
+        prefix = f"repos/{REPO}"
+        rows = {f"{prefix}/commits/{sha}/pulls": [],
+                f"{prefix}/commits/{sha}": {"sha": sha, "parents": [{"sha": previous}], "commit": {"message": message}},
+                f"{prefix}/contents/kavosh.project.json?ref={previous}": {
+                    "content": base64.b64encode(json.dumps({"repo": REPO, "owner": "owner"}).encode()).decode()}}
+        self.assertEqual(mg.inspect(event, REPO, REQ, rows.__getitem__), [])
+        for change in ({"forced": True}, {"after": previous}, {"deleted": True}, {"sender": {}},
+                       {"sender": {"login": "other", "type": "User"}}, {"sender": {"login": "owner", "type": "Bot"}},
+                       {"commits": [{"id": sha, "message": message + "\nKavosh-Delivery: direct"}]},
+                       {"commits": [{"id": sha, "message": "fix: ordinary"}]}):
+            with self.subTest(change=change):
+                self.assertTrue(mg.inspect({**event, **change}, REPO, REQ, rows.__getitem__))
+        for extra in ({"parents": []}, {"parents": [{"sha": sha}]}, {"sha": previous},
+                      {"commit": {"message": "fix: ordinary"}}):
+            data = copy.deepcopy(rows)
+            data[f"{prefix}/commits/{sha}"].update(extra)
+            self.assertTrue(mg.inspect(event, REPO, REQ, data.__getitem__))
+        rows[f"{prefix}/commits/{sha}/pulls"] = [{"state": "open"}]
+        self.assertTrue(mg.inspect(event, REPO, REQ, rows.__getitem__))
+
     def test_BR6_negative_direct_push(self):
         v = mg.inspect(push(("d1", "fix: hot")), REPO, REQ, api_for())
         self.assertIn("BR-6 direct push", v[0])

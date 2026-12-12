@@ -95,15 +95,7 @@ class ArtifactReceipt(unittest.TestCase):
         self.assertEqual(parsed["artifactDigest"], digest(self.zip))
         self.assertEqual(parsed["assertions"], [{"id": "test:reject-invalid-input", "outcome": "pass"}])
         # Feed the actual adapter output into the SAME Health/Release evaluator.
-        # Reseal the synthetic decision explicitly; production needs a real human.
         self.f.body = self.f.body.replace(self.f.links["test"], link)
-        links = {k: link if k == "test" else self.f.links[k] for k in self.f.item["evidence"]}
-        approval = self.f.receipts["approval"]
-        old = self.f.links["approval"]
-        approval["bindingsDigest"] = rv.receipt_digest({"mergedSha": SOURCE,
-            "ciRun": "https://github.com/o/r/actions/runs/99", "evidence": links})
-        self.f.objects["check-runs/505"]["output"]["text"] = json.dumps(approval)
-        self.f.body = self.f.body.replace(old, f'https://api.github.com/repos/o/r/check-runs/505#{rv.receipt_digest(approval)}')
         self.assertEqual(self.f.report(), {"verified": ["AC-001"], "deferred": [], "problems": []})
 
     def test_ACC3_negative_real_schema_failure_never_published(self):

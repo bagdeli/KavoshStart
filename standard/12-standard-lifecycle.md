@@ -37,7 +37,7 @@
 
 ## T2 و continuous acceptance
 
-Tier برابر تعداد انسان‌ها نیست. پروژهٔ T2 تک‌مالک به‌طور پیش‌فرض `acceptance.mode=none` دارد؛ خود مالک مستقیماً دربارهٔ شواهد واقعی Source CI، Test لازم و Release تصمیم می‌گیرد، **بدون دو GitHub App یا reviewer دوم**. فقط با انتخاب آشکارِ مالک برای تیم بزرگ، `continuous` و هزینه/assurance موردنیاز آن فعال می‌شوند. در حالت انتخاب‌شده، هدف بستن حلقهٔ زیر است:
+در تمام سطوح `acceptance.mode=none` پیش‌فرض است. مالک با توجه به نتیجهٔ واقعی CI و آزمون‌های محصول دربارهٔ انتشار تصمیم می‌گیرد. در صورت انتخاب پیگیری دامنه، [ACC-3](11-continuous-acceptance.md) اعمال می‌شود.
 
 ```text
 approved scope → implementation → risk-sized evidence → owner acceptance → promotion

@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # KavoshStart layer S: settings available on GitHub Free for a product repository.
 # Dry-run by default. Usage: bash scripts/bootstrap-repo.sh <owner/repo> [--apply] [--main-ruleset|--rulesets] [--team-process] [--milestone NAME]
+#   --owner-direct OPTIONAL with --main-ruleset only: protect history in a sole-writer project.
 #   --main-ruleset OPTIONAL: only GitHub main-branch ruleset after G10=YES and separate owner approval.
 #   --rulesets LEGACY BOTH: main + tags; tag rules require their own explicit owner approval.
 #   Both require eligible public/paid private; dry-run/403 is never active protection.
 set -euo pipefail
 REPO="${1:?usage: bootstrap-repo.sh owner/repo [--apply] [--main-ruleset|--rulesets] [--team-process] [--milestone NAME]}"
 shift
-APPLY=0; RULESETS=0; RULES_MODE=""; TEAM=0; MILESTONE=""
+DIRECT=0; APPLY=0; RULESETS=0; RULES_MODE=""; TEAM=0; MILESTONE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --apply) APPLY=1; shift ;;
+    --owner-direct) DIRECT=1; shift ;;
     --main-ruleset) [ "$RULESETS" = 0 ] || { echo "choose only one ruleset mode" >&2; exit 2; }; RULESETS=1; RULES_MODE=main; shift ;;
     --rulesets) [ "$RULESETS" = 0 ] || { echo "choose only one ruleset mode" >&2; exit 2; }; RULESETS=1; RULES_MODE=both; shift ;;
     --team-process) TEAM=1; shift ;;
@@ -18,6 +20,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown $1" >&2; exit 2 ;;
   esac
 done
+if [ "$DIRECT" = 1 ] && [ "$RULES_MODE" != main ]; then echo "--owner-direct requires --main-ruleset" >&2; exit 2; fi
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 run() { if [ "$APPLY" = 1 ]; then "$@"; else printf 'DRY-RUN:'; printf ' %q' "$@"; echo; fi; }
 
@@ -42,8 +45,7 @@ run gh api -X PATCH "repos/$REPO" \
   -F delete_branch_on_merge=true -F allow_update_branch=true -F has_wiki=false
 
 echo "== Actions: default token read-only; allow Actions to create PRs (required by release-please, REL-4)"
-# GitHub has one switch for "create and approve pull requests". Approving has no effect on GitHub Free
-# (no required reviews), and PR-7 keeps merging a human decision.
+# Allow release-please to create its version PR.
 run gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
   -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
 
@@ -57,7 +59,10 @@ if [ "$RULESETS" = 1 ]; then
   echo "== Rulesets (paid plan or public repository only)"
   CI_RUNNER="$(gh api "repos/$REPO/contents/kavosh.project.json" --jq '.content' | base64 --decode | python3 -c 'import json,sys; print(json.load(sys.stdin)["ci"]["runner"])')"
   MAIN_RULESET=main
-  if [ "$CI_RUNNER" = "none" ]; then
+  if [ "$DIRECT" = 1 ]; then
+    MAIN_RULESET=main-direct
+    echo "Owner delivery on a sole-writer repository. GitHub enforces linear history and prevents deletion and force pushes. Checks run on main."
+  elif [ "$CI_RUNNER" = "none" ]; then
     MAIN_RULESET=main-local-only
     echo "Local-only validation: retain PR and branch protections without CI status checks."
   fi
@@ -88,6 +93,7 @@ assert actual.get("enforcement") == expected["enforcement"] == "active", "not ac
 assert actual.get("conditions", {}).get("ref_name") == expected["conditions"]["ref_name"], "unexpected branch scope"
 assert actual.get("bypass_actors", []) == expected["bypass_actors"] == [], "unexpected bypass permissions"
 actual_rules = {rule.get("type"): rule for rule in actual.get("rules", [])}
+assert set(actual_rules) == {rule["type"] for rule in expected["rules"]}, "unexpected ruleset controls"
 for rule in expected["rules"]:
     kind = rule["type"]
     assert kind in actual_rules, f"missing required rule: {kind}"

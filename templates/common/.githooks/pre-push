@@ -6,7 +6,7 @@
 zero=0000000000000000000000000000000000000000
 
 is_initial_scaffold() {
-  # The only allowed direct push to main: the first commit of an empty repository.
+  # Initial setup of an empty repository.
   [ "$(git rev-list --count "$1" 2>/dev/null)" = "1" ] &&
     git log -1 --format=%s "$1" | grep -q '^chore: scaffold from KavoshStart'
 }
@@ -17,7 +17,18 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       if [ "$remote_sha" = "$zero" ] && is_initial_scaffold "$local_sha"; then
         continue
       fi
-      echo "KavoshStart BR-6: pushing to $remote_ref is not allowed. Open a pull request." >&2
+      # The owner selects this route. GitHub authenticates the push actor on main.
+      if [ "$remote_ref" = refs/heads/main ] && [ "$local_sha" != "$zero" ] &&
+         [ "$remote_sha" != "$zero" ] &&
+         [ "$(git show -s --format=%P "$local_sha")" = "$remote_sha" ] &&
+         git show -s --format=%B "$local_sha" | awk '
+           tolower($0) ~ /^kavosh-delivery:/ { count++ }
+           NF { last=$0; line=NR }
+           END { exit !(line > 1 && count == 1 && last == "Kavosh-Delivery: direct") }
+         '; then
+        continue
+      fi
+      echo "KavoshStart BR-6: use a pull request unless the owner chose one direct commit on current main." >&2
       exit 1 ;;
     refs/tags/v*) ;;
     refs/tags/*)

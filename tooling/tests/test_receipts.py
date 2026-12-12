@@ -31,12 +31,11 @@ class Fixture:
                      "assertions": {k: [f"{k}:reject-invalid-input"] for k in rv.RECEIPT_KINDS}}
         self.scope = {"schemaVersion": 1, "targetRelease": "v1.0.0", "items": [self.item]}
         self.policy = {"schemaVersion": 1, "maxAgeDays": 14, "producers": {}}
-        for kind in (*rv.RECEIPT_KINDS, "approval", "defer"):
-            decision = kind in ("approval", "defer")
-            self.policy["producers"][kind] = {"appId": 200002 if decision else 200001,
-                "checkName": f"acceptance/{kind}", "mode": "decision" if decision else "actions"}
-            if not decision:
-                self.policy["producers"][kind].update(workflow=".github/workflows/ci.yml", job="required")
+        for kind in rv.RECEIPT_KINDS:
+            self.policy["producers"][kind] = {"appId": 200001, "checkName": f"acceptance/{kind}",
+                "mode": "actions", "workflow": ".github/workflows/ci.yml", "job": "required"}
+        self.closer = {"login": "owner", "type": "User"}
+        self.closed = self.time(-1)
         self.objects = {}
         self.receipts = {}
         self.calls = []
@@ -53,24 +52,24 @@ class Fixture:
         self.objects["actions/jobs/100"] = {"id": 100, "run_id": 99, "run_attempt": 1,
             "head_sha": SOURCE, "name": "required", "status": "completed", "conclusion": "success",
             "completed_at": self.time(-30)}
-        for index, kind in enumerate((*rv.RECEIPT_KINDS, "approval", "defer")):
+        self.job = copy.deepcopy(self.objects["actions/jobs/100"])
+        self.job["steps"] = [{"name": "Integration", "status": "completed", "conclusion": "success"}]
+        self.objects["actions/runs/99/attempts/1/jobs?per_page=100&page=1"] = {"jobs": [self.job]}
+        for index, kind in enumerate(rv.RECEIPT_KINDS):
             receipt = {"schemaVersion": 1, "repository": "o/r", "acceptanceId": "AC-001", "kind": kind,
                 "targetRelease": "v1.0.0", "sourceSha": SOURCE, "sourceTree": TREE,
                 "issuedAt": self.time(-20), "expiresAt": self.time(3600), "outcome": "pass"}
-            if kind in rv.RECEIPT_KINDS:
-                receipt.update(assertions=[{"id": self.item["assertions"][kind][0], "outcome": "pass"}],
-                               runId=99, runAttempt=1, jobId=100, artifactId=1000+index,
-                               artifactDigest="sha256:" + "e"*64)
-                self.objects[f"actions/artifacts/{1000+index}"] = {"id": 1000+index,
-                    "name": f"kavosh-evidence-99-1-{kind}", "size_in_bytes": 42, "expired": False,
-                    "digest": receipt["artifactDigest"], "created_at": self.time(-40),
-                    "expires_at": self.time(7200), "workflow_run": {"id": 99, "head_sha": SOURCE}}
-            else:
-                receipt.update(subject="owner", decision="accept" if kind == "approval" else "defer", issuedAt=self.time(-5))
+            receipt.update(assertions=[{"id": self.item["assertions"][kind][0], "outcome": "pass"}],
+                           runId=99, runAttempt=1, jobId=100, artifactId=1000+index,
+                           artifactDigest="sha256:" + "e"*64)
+            self.objects[f"actions/artifacts/{1000+index}"] = {"id": 1000+index,
+                "name": f"kavosh-evidence-99-1-{kind}", "size_in_bytes": 42, "expired": False,
+                "digest": receipt["artifactDigest"], "created_at": self.time(-40),
+                "expires_at": self.time(7200), "workflow_run": {"id": 99, "head_sha": SOURCE}}
             self.receipts[kind] = receipt
             self.objects[f"check-runs/{500+index}"] = {"id": 500+index, "head_sha": SOURCE,
                 "app": {"id": self.policy["producers"][kind]["appId"]}, "name": f"acceptance/{kind}",
-                "status": "completed", "conclusion": "success", "completed_at": self.time(-1 if kind in ("approval", "defer") else -10), "output": {}}
+                "status": "completed", "conclusion": "success", "completed_at": self.time(-10), "output": {}}
         self.seal()
 
     def time(self, seconds):
@@ -80,20 +79,14 @@ class Fixture:
         links = {}
         for index, (kind, receipt) in enumerate(self.receipts.items()):
             receipt.update(scopeDigest=rv.receipt_digest(self.item), policyDigest=rv.receipt_digest(self.policy))
-            if kind == "approval":
-                receipt["bindingsDigest"] = rv.receipt_digest({"mergedSha": SOURCE,
-                    "ciRun": "https://github.com/o/r/actions/runs/99", "evidence": links.copy()})
-            elif kind == "defer":
-                receipt["bindingsDigest"] = rv.receipt_digest({"deferredTo": self.item.get("deferredTo"),
-                                                                "deferIssue": self.item.get("deferIssue")})
             check = self.objects[f"check-runs/{500+index}"]
             check["output"]["text"] = json.dumps(receipt)
             links[kind] = f"https://api.github.com/repos/o/r/check-runs/{500+index}#{rv.receipt_digest(receipt)}"
         self.links = links
         self.body = f"Accepted-By: @owner\nAcceptance-Merged-SHA: {SOURCE}\nAcceptance-Evidence-Run: https://github.com/o/r/actions/runs/99\n"
         self.body += "\n".join(f"{rv.RECEIPT_MARKERS[k]}: {links[k]}" for k in self.item["evidence"])
-        self.body += f"\nAcceptance-Decision-Evidence: {links['approval']}\n"
-        self.defer_body = f"Defer-Approved-By: @owner\nDefer-Decision-Evidence: {links['defer']}\n"
+        self.body += "\n"
+        self.defer_body = "Defer-Approved-By: @owner\nDefer-To: v1.1.0\n"
 
     def api(self, path):
         self.calls.append(path)
@@ -108,9 +101,9 @@ class Fixture:
                      rv.RECEIPT_POLICY: self.policy}[file]
             return {"content": base64.b64encode(json.dumps(value).encode()).decode()}
         if path == "issues/12":
-            return {"state": "closed", "body": self.body}
+            return {"state": "closed", "closed_by": self.closer, "closed_at": self.closed, "body": self.body}
         if path == "issues/13":
-            return {"state": "closed", "body": self.defer_body}
+            return {"state": "closed", "closed_by": self.closer, "closed_at": self.closed, "body": self.defer_body}
         if path not in self.objects:
             raise RuntimeError("missing test resource: " + path)
         return copy.deepcopy(self.objects[path])
@@ -224,7 +217,6 @@ class Receipts(unittest.TestCase):
         self.assertEqual(final["verified"], [])
         final_errors = "; ".join(final["problems"])
         self.assertIn("missing Acceptance-UI-Evidence", final_errors)
-        self.assertIn("approval: same-repository check-run URL", final_errors)
 
     def test_REL7_negative_staging_rejects_forged_app_wrong_source_and_skipped_required_job(self):
         api = self.staging_api()
@@ -259,6 +251,19 @@ class Receipts(unittest.TestCase):
         self.assertTrue(any("successful required-workflow evidence" in reason for reason in
                             rc.staging_reasons("o/r", SOURCE, wrong_event_api, 7, 1, "v1.0.0-rc.1", env)))
 
+    def test_REL7_owner_native_staging_uses_same_actual_ci_steps(self):
+        self.f.item.update(evidence=["ci", "test"], assertions={"ci": ["repository::required"],
+                                                               "test": ["step::Integration"]})
+        self.f.seal()
+        self.f.policy["producers"] = {}
+        env = {"TAG": "v1.0.0-rc.1", "GITHUB_REF": "refs/heads/main",
+               "GITHUB_RUN_ID": "7", "GITHUB_RUN_ATTEMPT": "1", "KAVOSH_RC_REQUIRE_TEST_STAGING": "1"}
+        body = f"Staging-Merged-SHA: {SOURCE}\nStaging-CI-Run: https://github.com/o/r/actions/runs/99\n"
+        api = self.staging_api(body=body, jobs=[self.f.job])
+        self.assertEqual(rc.staging_reasons("o/r", SOURCE, api, 7, 1, "v1.0.0-rc.1", env), [])
+        self.f.job["steps"][0]["conclusion"] = "skipped"
+        self.assertTrue(rc.staging_reasons("o/r", SOURCE, api, 7, 1, "v1.0.0-rc.1", env))
+
     def test_REL7_negative_staging_rechecks_receipt_expiry_with_fresh_clock(self):
         api = self.staging_api()
         env = {"TAG": "v1.0.0-rc.1", "GITHUB_REF": "refs/heads/main",
@@ -267,7 +272,7 @@ class Receipts(unittest.TestCase):
         reasons = rc.staging_reasons("o/r", SOURCE, api, 7, 1, "v1.0.0-rc.1", env, now_fn=lambda: next(ticks))
         self.assertIn("staging receipts expired during verification", reasons)
 
-    def test_ACC3_positive_all_evidence_and_independent_decision(self):
+    def test_ACC3_positive_all_evidence_and_owner_closure(self):
         self.assertEqual(self.f.report(), {"verified": ["AC-001"], "deferred": [], "problems": []})
         self.assertEqual(rg.acceptance_reasons("o/r", SOURCE, self.f.api), [])
 
@@ -310,16 +315,16 @@ class Receipts(unittest.TestCase):
 
     def test_ACC3_negative_untrusted_or_shared_App(self):
         for app in (15368, 1144995, 300003):
-            self.f.objects["check-runs/505"]["app"]["id"] = app
+            self.f.objects["check-runs/501"]["app"]["id"] = app
             self.assertRejected("publisher/result")
-        self.f.policy["producers"]["approval"]["appId"] = 15368
+        self.f.policy["producers"]["test"]["appId"] = 15368
         self.f.seal()
-        self.assertRejected("independently controlled")
+        self.assertRejected("dedicated")
 
-    def test_ACC3_negative_evidence_App_cannot_approve_itself(self):
-        self.f.policy["producers"]["approval"]["appId"] = 200001
-        self.f.seal()
-        self.assertRejected("independent of evidence")
+    def test_ACC3_negative_invalid_owner_closure(self):
+        for closer in ({"login": "other", "type": "User"}, {"login": "owner", "type": "Bot"}, {}):
+            self.f.closer = closer
+            self.assertRejected("scoped owner")
 
     def test_ACC3_negative_wrong_scope_kind_subject_or_result(self):
         for field, value in (("kind", "ci"), ("targetRelease", "v2.0.0"), ("acceptanceId", "AC-999"),
@@ -330,14 +335,9 @@ class Receipts(unittest.TestCase):
                 f.seal()
                 self.assertRejected("scope/kind/policy")
         self.f = Fixture()
-        self.f.receipts["approval"]["subject"] = "someone-else"
+        self.f.receipts["test"]["sourceSha"] = CANDIDATE
         self.f.seal()
-        self.assertRejected("this owner/scope/evidence")
-
-    def test_ACC3_negative_edited_bindings_invalidate_approval(self):
-        self.f.objects["actions/runs/98"] = {**self.f.objects["actions/runs/99"], "id": 98}
-        self.f.body = self.f.body.replace("actions/runs/99", "actions/runs/98")
-        self.assertRejected("this owner/scope/evidence")
+        self.assertRejected("source mismatch")
 
     def test_ACC3_negative_expired_future_or_unbounded_receipts(self):
         for field, value in (("expiresAt", self.f.time(-1)), ("issuedAt", self.f.time(60)),
@@ -373,7 +373,7 @@ class Receipts(unittest.TestCase):
                 self.f.objects[path][field] = value
                 self.assertRejected("mismatch")
 
-    def test_ACC3_positive_manual_UAT_uses_independent_attestor(self):
+    def test_ACC3_positive_manual_UAT_binds_external_digest(self):
         self.f.policy["producers"]["ui"] = {"appId": 200001, "checkName": "acceptance/ui", "mode": "manual"}
         self.f.receipts["ui"]["externalEvidenceDigest"] = "sha256:"+"f"*64
         self.f.seal()
@@ -408,17 +408,19 @@ class Receipts(unittest.TestCase):
         self.f.seal()
         self.assertRejected("immutable external evidence")
 
-    def test_ACC3_positive_independent_scoped_defer(self):
+    def test_ACC3_positive_owner_scoped_defer(self):
         self.f.item.update(deferredTo="v1.1.0", deferIssue=13)
         self.f.seal()
         self.assertEqual(self.f.report(), {"verified": [], "deferred": ["AC-001"], "problems": []})
         self.assertEqual(rg.acceptance_reasons("o/r", SOURCE, self.f.api), [])
 
-    def test_ACC3_negative_defer_marker_without_receipt(self):
-        self.f.item.update(deferredTo="v1.1.0", deferIssue=13)
+    def test_ACC3_negative_defer_wrong_target_or_actor(self):
+        self.f.item.update(deferredTo="v1.2.0", deferIssue=13)
         self.f.seal()
-        self.f.defer_body = "Defer-Approved-By: @owner\n"
-        self.assertRejected("exact sha256 receipt")
+        self.assertRejected("Defer-To")
+        self.f.item.update(deferredTo="v1.1.0")
+        self.f.closer["login"] = "other"
+        self.assertRejected("scoped owner")
 
     def test_ACC3_negative_invalid_paths_and_missing_assertion_contract(self):
         for path in ("../src", "/src", "src/*", "src//file", "src\\file", "src/./file"):
@@ -475,10 +477,11 @@ class Receipts(unittest.TestCase):
         self.f.objects["check-runs/500"]["output"]["text"] = '{"schemaVersion":1,"schemaVersion":1}'
         self.assertRejected("duplicate receipt JSON")
 
-    def test_ACC3_negative_approval_cannot_predate_evidence(self):
-        self.f.receipts["approval"]["issuedAt"] = self.f.time(-20)
-        self.f.seal()
-        self.assertRejected("approval predates")
+    def test_ACC3_negative_closure_cannot_predate_evidence(self):
+        self.f.closed = self.f.time(-20)
+        self.assertRejected("after owner closure")
+        self.f.closed = self.f.time(-40)
+        self.assertRejected("required job completed after owner closure")
 
     def test_ACC3_negative_malformed_remote_objects_are_visible(self):
         for value in (None, [], {"app": []}):

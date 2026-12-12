@@ -8,7 +8,7 @@ This is a prospective **major** policy change. No downstream repository is auto-
 3. If private `ci.runner: github-hosted` is chosen, automatic cost-bearing triggers remain off. For every specific execution, ask the designated human billing owner (not another admin or agent) and obtain prior explicit authorization **before** manual dispatch. Bind the dispatch to the current PR/ref/head SHA; free included private minutes are still subject to this policy.
 4. On public repositories, standard hosted minutes remain free under current GitHub terms. Public self-hosted requires the same fork/isolation/credential review. Larger runners and storage have separate cost policies.
 5. `ci.runner: none` remains limited to T1/static with local test evidence and no Actions workflow.
-6. Re-run schema, scaffold and runner-positive/negative tests plus normal governance. Self-hosted server setup, live runner availability, environment access and genuine Test/Production checks need independent owner verification.
+6. Re-run schema, scaffold and runner-positive/negative tests plus normal governance. Self-hosted server setup, live runner availability, environment access and genuine Test/Production checks need owner verification.
 7. Preserve required CI/release contexts. Do not claim local/server-only checks are GitHub check runs. No release or consumer adoption without its own versioned PR and approvals.
 
 Earlier consumers upgrading directly from v2, v3 or v4 must also review intermediate v3–v5 acceptance/schema/governance changes. The [v5 migration guide](v5-provider-neutral-and-hosted-only.md) remains the historical contract for v5.

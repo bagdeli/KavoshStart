@@ -38,6 +38,11 @@ class DirectPushes(unittest.TestCase):
                               "base": {"ref": "main"}}]}
         self.assertEqual(h.direct_pushes([commit("a" * 40, "feat: x")], lambda s: pulls.get(s, [])), [])
 
+    def test_BR6_owner_delivery_requires_verified_main_guard(self):
+        changes = [commit("c" * 40, "fix: scoped\n\nKavosh-Delivery: direct")]
+        self.assertEqual(h.direct_pushes(changes, lambda s: [], guard_passed=lambda s: True), [])
+        self.assertEqual(h.direct_pushes(changes, lambda s: [], guard_passed=lambda s: False), ["ccccccc"])
+
     def test_BR6_negative_commit_without_pr(self):
         self.assertEqual(h.direct_pushes([commit("b" * 40, "fix: hot")], lambda s: []), ["bbbbbbb"])
 
@@ -164,7 +169,7 @@ class TemplateHardening(unittest.TestCase):
         text = (ROOT / "templates/common/.github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("hashFiles('.node-version') == ''", text)
 
-    def test_all_project_profiles_need_zero_reviewers(self):
+    def test_project_ruleset_parameters(self):
         import json
         self.assertFalse((ROOT / "templates/tier/T2/.github/workflows/ai-review.yml").exists())
         for name in ("main.json", "main-local-only.json"):
