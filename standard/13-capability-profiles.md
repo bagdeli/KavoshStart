@@ -38,7 +38,7 @@ KavoshStart فقط capabilityهایی را خودکار الزام می‌کند
 - `runtime=server` → `server`
 - `ui.kind=web|admin` → `browser-ui`
 - `runtime=desktop` → `desktop`
-- database غیر `none` → `persistent-data` + `migration`
+- هر پایگاه دادهٔ غیر `none`، از جمله `sqlserver` در هر ویرایش → `persistent-data` + `migration` طبق [C4](../intake/QUESTIONNAIRE.md#c4)
 - `deploy.method=release-artifact` → `release-artifact`
 - financial sensitivity یا regulated integration → `regulated`
 - WordPress/WooCommerce در framework facts → `cms-wordpress`

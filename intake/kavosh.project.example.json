@@ -49,7 +49,11 @@
     "frameworks": [
       "aspnetcore"
     ],
-    "database": "postgresql"
+    "database": "sqlserver",
+    "sqlServer": {
+      "edition": "Standard",
+      "version": "2025"
+    }
   },
   "deploy": {
     "method": "pull-build",

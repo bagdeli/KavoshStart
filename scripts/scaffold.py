@@ -65,6 +65,13 @@ def layers(manifest: dict) -> list:
 
 def values(m: dict) -> dict:
     ui = m.get("ui", {})
+    stack = m.get("stack", {})
+    database = "`stack.database`" if "database" in stack else "در مانیفست مشخص نشده است."
+    if stack.get("database") == "sqlserver":
+        if "sqlServer" in stack:
+            database += "، ویرایش و نسخهٔ منتخب مالک در `stack.sqlServer`"
+        else:
+            database += "، مشخصات نصب موجود را حفظ کنید."
     slug = re.sub(r"[^a-z0-9]+", "-", m["repo"].split("/")[-1].lower()).strip("-")
     # CI-1: the manifest selects the runner; private GitHub-hosted jobs require per-run authorization.
     runner = m.get("ci", {}).get("runner", "github-hosted")
@@ -82,6 +89,7 @@ def values(m: dict) -> dict:
         "OWNER": m.get("owner") or m["repo"].split("/")[0],
         "SUMMARY": m["summary"],
         "TIER": m["tier"],
+        "DATABASE_CHOICE": database,
         "LOGIN_POLICY": (
             "برای همهٔ کاربران انسانی الزامی است. پیش از عملیات پرخطر، تازگی احراز را بسنجید."
             if m["tier"] == "T2" else
@@ -162,8 +170,14 @@ def render_job_runners(text: str, rel: str, manifest: dict) -> str:
 
 
 def check_new_stack(target: Path, manifest: dict) -> None:
-    """Check the decision record. Management authority is verified by a human."""
+    """Validate NEW intake fields. The agent verifies the actual owner choices."""
     stack = manifest["stack"]
+    if stack.get("database") == "sqlserver" and "sqlServer" not in stack:
+        raise SystemExit(
+            "SRC-8 C4: ask the owner which SQL Server edition (Express, Standard, Enterprise) "
+            f"fits {manifest['tier']} and the workload. Record stack.sqlServer.edition and "
+            "stack.sqlServer.version using the latest compatible supported release year by preference."
+        )
     languages = stack["languages"]
     frameworks = stack.get("frameworks", [])
     if any(not item.strip() for item in languages + frameworks):
