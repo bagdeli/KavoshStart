@@ -1,5 +1,17 @@
 # Changelog
 
+## [11.1.0](https://github.com/bagdeli/KavoshStart/compare/v11.0.0...v11.1.0) (2026-12-22)
+
+
+### Features
+
+* **intake:** prefer SQL Server and capture the owner edition and release choice ([#240](https://github.com/bagdeli/KavoshStart/issues/240)) ([40f3851](https://github.com/bagdeli/KavoshStart/commit/40f3851c860526750180ed4f77c0da8f17710192))
+
+
+### Bug Fixes
+
+* **deps:** bump googleapis/release-please-action from 5.0.1 to 5.0.3 in the actions-minor-patch group ([#238](https://github.com/bagdeli/KavoshStart/issues/238)) ([b500f7a](https://github.com/bagdeli/KavoshStart/commit/b500f7a5a80ae6b2baf70957968e62d097545c44))
+
 ## [11.0.0](https://github.com/bagdeli/KavoshStart/compare/v10.1.0...v11.0.0) (2026-12-12)
 
 
