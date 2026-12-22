@@ -252,12 +252,36 @@
         },
         "database": {
           "enum": [
+            "sqlserver",
             "postgresql",
             "sqlite",
             "mysql",
             "none"
-          ]
+          ],
+          "description": "Prefer Microsoft SQL Server for new database-backed projects. Record the actual engine."
+        },
+        "sqlServer": {
+          "description": "Owner's SQL Server target for a new project (C4). Omit for other engines. Existing installations may be adopted before this choice is recorded.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["edition", "version"],
+          "properties": {
+            "edition": {
+              "enum": ["Express", "Standard", "Enterprise"]
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^20[0-9]{2}$",
+              "maxLength": 4,
+              "description": "Product release year, e.g. 2025. Verify the supported release and servicing build with Microsoft."
+            }
+          }
         }
+      },
+      "if": { "required": ["sqlServer"] },
+      "then": {
+        "required": ["database"],
+        "properties": { "database": { "const": "sqlserver" } }
       }
     },
     "deploy": {

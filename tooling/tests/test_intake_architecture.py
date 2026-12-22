@@ -61,6 +61,19 @@ class IntakeArchitectureContract(unittest.TestCase):
             self.assertIn(expected, value, key)
         self.assertIn("selected design system package", table["G7"][4])
 
+    def test_c4_covers_owner_choice_and_version_in_the_same_intake(self):
+        c4, = [r for r in rows(self.questionnaire, "C") if r[0] == "C4"]
+        self.assertEqual(c4[1], "R*")
+        self.assertIn("sqlserver", c4[4])
+        self.assertIn("مالک", c4[4])
+        guidance = self.questionnaire.split('id="c4"', 1)[1].split("## D.", 1)[0]
+        for term in ("T0", "T1", "T2", "stack.sqlServer.edition", "stack.sqlServer.version"):
+            self.assertIn(term, guidance)
+        for edition in ("Express", "Standard", "Enterprise"):
+            self.assertIn(edition, guidance)
+            self.assertIn(edition, self.protocol)
+        self.assertIn("intake/QUESTIONNAIRE.md#c4", self.protocol)
+
     def test_login_guidance_is_linked_from_the_existing_optional_identity_path(self):
         prompt = rows(self.questionnaire)[1][4]
         self.assertIn("../standard/08-security.md#login-policy", prompt)

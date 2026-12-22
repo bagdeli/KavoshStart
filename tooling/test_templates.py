@@ -60,7 +60,9 @@ def manifest(tier, runtime, method, ui, envs, runner=None):
     m.update(tier=tier, runtime=runtime)
     m["stack"] = {"languages": ["csharp"], "frameworks": ["dotnet"], "database": "none"}
     if runtime == "server":
-        m["stack"] = {"languages": ["csharp"], "frameworks": ["aspnetcore"], "database": "postgresql"}
+        # Synthetic C4 answers for these fixtures only. A tier never selects an edition for a user.
+        m["stack"] = {"languages": ["csharp"], "frameworks": ["aspnetcore"], "database": "sqlserver",
+                      "sqlServer": {"edition": "Express" if tier == "T1" else "Standard", "version": "2025"}}
     if ui in ("web", "admin"):
         m["stack"]["languages"].append("typescript")
         m["stack"]["frameworks"].append("nextjs")
@@ -126,6 +128,8 @@ def main():
             problems = []
             # SEC-6 covers the rendered G2 choice only. A scaffold cannot prove product authentication.
             project = (repo / "PROJECT.md").read_text(encoding="utf-8")
+            if ("`stack.sqlServer`" in project) != (combo[1] == "server"):
+                problems.append("C4: project sheet must reference only the selected database profile")
             g2 = next((row for row in project.splitlines() if row.startswith("| G2 ")), "")
             if not all(term in g2 for term in ("بدون ورود", "SSO", "ASP.NET Core Identity", "MFA", "پرخطر")):
                 problems.append("SEC-6: missing login applicability, provider or MFA guidance")
