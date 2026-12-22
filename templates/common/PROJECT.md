@@ -19,6 +19,7 @@ TODO(kavosh): از `outOfScope`.
 |---|---|
 | رده (Tier) | {{TIER}} |
 | اجرا (Runtime) | {{RUNTIME}} |
+| پایگاه داده (C4) | {{DATABASE_CHOICE}} |
 | روش استقرار | {{DEPLOY_METHOD}} |
 | رابط کاربری | {{UI_KIND}} — Design System {{DESIGN_SYSTEM}} |
 | بودجه‌ی دقیقه‌ی CI در ماه | {{BUDGET}} |

@@ -92,8 +92,16 @@ At G6/G9 first distinguish the **extent of service delivered by the project's ow
    Record risk-sized licence, distribution, security and total-ownership-cost decisions in the consumer project.
 3. The owner confirms or overrides. An override is recorded later as an ADR in the new repo.
 
+Resolve [C4](intake/QUESTIONNAIRE.md#c4) with the same intake response. Prefer Microsoft SQL Server
+whenever a new project needs a database. Propose the newest compatible supported GA release and
+one edition based on tier, expected workload, availability and cost. Ask the owner in Persian to
+choose Express, Standard or Enterprise and flag any version constraint. Reuse an explicit choice.
+Never infer consent from the tier or the example. Skip edition selection for other engines or no database.
+
 ### Step 3 — Manifest
 1. Write `kavosh.project.json` conforming to [`intake/kavosh.project.schema.json`](intake/kavosh.project.schema.json).
+   For NEW with `stack.database: "sqlserver"`, record the owner's target in `stack.sqlServer` (edition and release year as strings).
+   Verify support against Microsoft at selection time. Keep existing engines and versions on adoption or upgrade.
    Pin `kavoshStart` to the latest KavoshStart release tag (`gh release view -R bagdeli/KavoshStart --json tagName`). Never copy the illustrative `vX.Y.Z` from the example and never use the reserved `self` value in a consumer project.
    The example's relative `$schema` resolves inside intake. In a consumer, omit this optional editor hint or use
    `https://raw.githubusercontent.com/bagdeli/KavoshStart/<exact-tag>/intake/kavosh.project.schema.json`

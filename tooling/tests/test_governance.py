@@ -442,6 +442,44 @@ class ArchitecturalDecision(unittest.TestCase):
 
 
 class CapabilityProfiles(unittest.TestCase):
+    def test_database_schema_keeps_existing_choices_and_accepts_sqlserver(self):
+        schema = g.SCHEMA["properties"]["stack"]
+        stack = {"languages": ["csharp"]}
+        self.assertEqual(g.validate(stack, schema), [])
+        for db in ("sqlserver", "postgresql", "mysql", "sqlite", "none"):
+            with self.subTest(database=db):
+                self.assertEqual(g.validate(dict(stack, database=db), schema), [])
+        for db in ("mssql", "sql-server", "SQLServer"):
+            with self.subTest(database=db):
+                self.assertTrue(g.validate(dict(stack, database=db), schema))
+
+    def test_sqlserver_target_requires_matching_engine_edition_and_release_year(self):
+        schema = g.SCHEMA["properties"]["stack"]
+        stack = {"languages": ["csharp"], "database": "sqlserver"}
+        target = {"edition": "Standard", "version": "2025"}
+        for edition in ("Express", "Standard", "Enterprise"):
+            for year in ("2022", "2025"):
+                with self.subTest(edition=edition, year=year):
+                    self.assertEqual(g.validate(dict(stack, sqlServer=dict(edition=edition, version=year)), schema), [])
+        for bad in ({"edition": "Express"}, {"version": "2025"}, dict(target, edition="Developer"),
+                    dict(target, edition="Evaluation"), dict(target, version="latest"),
+                    dict(target, version="2025-preview"), dict(target, version=2025), dict(target, extra=True)):
+            with self.subTest(profile=bad):
+                self.assertTrue(g.validate(dict(stack, sqlServer=bad), schema))
+        for engine in ({}, {"database": "postgresql"}, {"database": "none"}):
+            with self.subTest(engine=engine):
+                self.assertTrue(g.validate(dict(engine, languages=["csharp"], sqlServer=target), schema))
+
+    def test_sqlserver_needs_both_database_capabilities(self):
+        m = {"stack": {"database": "sqlserver"}, "capabilities": ["server", "persistent-data", "migration"]}
+        self.assertEqual(fails(g.capability_profile_problems(m)), [])
+        for missing in ("persistent-data", "migration"):
+            with self.subTest(missing=missing):
+                changed = dict(m, capabilities=[c for c in m["capabilities"] if c != missing])
+                errors = fails(g.capability_profile_problems(changed))
+                self.assertEqual([row[1] for row in errors], ["CAP-2"])
+                self.assertIn(missing, errors[0][3])
+
     def test_CAP1_positive_nonempty_catalog_capabilities(self):
         out = g.capability_profile_problems({
             "capabilities": ["control-plane", "infrastructure"],
