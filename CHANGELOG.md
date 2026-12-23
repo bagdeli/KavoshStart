@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.2.0](https://github.com/bagdeli/KavoshStart/compare/v11.1.0...v11.2.0) (2026-12-23)
+
+
+### Features
+
+* **security:** ask for role-specific MFA choices and require QR for TOTP setup ([#242](https://github.com/bagdeli/KavoshStart/issues/242)) ([a5caa68](https://github.com/bagdeli/KavoshStart/commit/a5caa686e1b0b7c7316b2a8979c85863f7147d76))
+
 ## [11.1.0](https://github.com/bagdeli/KavoshStart/compare/v11.0.0...v11.1.0) (2026-12-22)
 
 
