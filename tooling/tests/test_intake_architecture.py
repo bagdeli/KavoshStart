@@ -78,7 +78,10 @@ class IntakeArchitectureContract(unittest.TestCase):
         prompt = rows(self.questionnaire)[1][4]
         self.assertIn("../standard/08-security.md#login-policy", prompt)
         self.assertIn("Without login, mark not-needed", prompt)
-        self.assertIn("MFA", rows(self.project)[1][1])
+        for decision in (rows(self.questionnaire)[1][2], rows(self.project)[1][1]):
+            for term in ("آیا", "MFA", "کاربران عادی و مدیران", "بله یا خیر", "کدام روش"):
+                self.assertIn(term, decision)
+        self.assertIn("QR قابل اسکن", rows(self.project)[1][1])
         guide = (ROOT / "standard/08-security.md").read_text(encoding="utf-8")
         self.assertIn('id="login-policy"', guide)
         agent = (ROOT / "templates/common/AGENTS.md").read_text(encoding="utf-8")
@@ -86,6 +89,9 @@ class IntakeArchitectureContract(unittest.TestCase):
             self.assertIn("SEC-6", source)
             self.assertIn("ASP.NET Core Identity", source)
             self.assertIn("MFA", source)
+            self.assertIn("TOTP", source)
+            self.assertIn("QR", source)
+            self.assertNotIn("Require MFA for large", source)
             self.assertIn("T2", source)
 
     def test_agent_delivery_uses_existing_scope(self):
