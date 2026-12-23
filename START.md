@@ -69,7 +69,7 @@ For an existing repository, keep its approved stack unless a change is authorize
    dependent implementation; unrelated authorized work may continue. Do not claim architecture completion
    while shaping decisions are unresolved. Required identity/scaffold inputs must be known before scaffolding.
 
-For G2, apply [SEC-6](standard/08-security.md#login-policy) within the existing decision. Skip identity infrastructure without human login. Reuse an appropriate existing provider. Default new local web accounts to ASP.NET Core Identity. Require MFA for large or T2 projects with login, privileged accounts at any size and high-risk actions. Verify the affected product boundary. Upgrading alone does not migrate accounts.
+For G2, apply [SEC-6](standard/08-security.md#login-policy) within the existing decision. Skip identity infrastructure without human login. Reuse an appropriate existing provider. Default new local web accounts to ASP.NET Core Identity. Always ask the owner at setup whether to enable MFA separately for ordinary and privileged users, including T2. Record explicit yes/no answers and the chosen method in G2. Never infer a decision from tier or silence. Leave unanswered choices open and defer dependent login work. Recommend MFA for administrators and high-risk actions. Preserve existing mandates and provider requirements. TOTP enrollment and replacement require a locally generated, scannable QR code and confirmation of the first code. Verify the affected product boundary. Upgrading alone does not migrate accounts.
 
 ### Evidence ownership before defining tests
 
